@@ -24,7 +24,8 @@ local C = {
 	good = Color3.fromRGB(80, 200, 120),
 	line = Color3.fromRGB(255, 255, 255),
 }
-local THEME_DEFAULT = {cardTr = 0.25, dim = 0.55, scale = 1, island = true, islandMusic = true}
+local THEME_DEFAULT = {cardTr = 0.25, dim = 0.55, scale = 1, island = true, islandMusic = true,
+	islandTr = 0.5}
 
 local cardList, accentObjs = {}, {}
 local function reg(o, prop) table.insert(accentObjs, {o, prop}) end
@@ -57,7 +58,10 @@ local function insideObj(obj, pos)
 end
 UIS.InputChanged:Connect(function(i)
 	if tapCb and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-		if tapPos and (i.Position - tapPos).Magnitude > 10 then tapMoved = true end
+		-- на телефоне палец дрожит сильнее: обычный тап не должен
+		-- считаться свайпом (из-за этого раньше не срабатывали кнопки)
+		local limit = i.UserInputType == Enum.UserInputType.Touch and 16 or 10
+		if tapPos and (i.Position - tapPos).Magnitude > limit then tapMoved = true end
 	end
 end)
 UIS.InputEnded:Connect(function(i)
@@ -102,7 +106,7 @@ local function button(parent, str, x, y, w, h, cb, col)
 end
 
 local function bar(parent, x, y, w, h, color)
-	local bg = new("Frame", {Position = px(x, y), Size = px(w, h), BackgroundColor3 = C.panel2}, parent)
+	local bg = new("Frame", {Position = px(x, y), Size = px(w, h), BackgroundColor3 = C.panel2, Active = true}, parent)
 	corner(bg, h)
 	local fill = new("Frame", {Size = UDim2.fromScale(0, 1), BackgroundColor3 = color or C.accent}, bg)
 	corner(fill, h)
@@ -120,7 +124,7 @@ end
 
 local refreshers = {}
 local function onRefresh(f) table.insert(refreshers, f) f() end
-local function refreshAll() for _, f in refreshers do f() end end
+local function refreshAll() for _, f in refreshers do pcall(f) end end
 
 local function toggle(parent, x, y, get, set)
 	local b = new("TextButton", {Position = px(x, y), Size = px(46, 26), Text = ""}, parent)
@@ -135,7 +139,9 @@ local function toggle(parent, x, y, get, set)
 end
 
 local function slider(parent, x, y, w, min, max, get, set, int, onEnd)
-	local bg = new("Frame", {Position = px(x, y), Size = px(w, 12), BackgroundColor3 = C.panel2}, parent)
+	-- Active = true: ползунок сам «съедает» нажатие, и камера не начинает крутиться,
+	-- когда тянешь его пальцем или мышью.
+	local bg = new("Frame", {Position = px(x, y), Size = px(w, 12), BackgroundColor3 = C.panel2, Active = true}, parent)
 	corner(bg, 6)
 	local fill = new("Frame", {BackgroundColor3 = C.accent}, bg)
 	corner(fill, 6)
@@ -173,6 +179,8 @@ end
 ------------------------------------------------------------
 local S = {
 	level = 1, xp = 0, title = "Новичок", color = Color3.fromRGB(255, 255, 255),
+	nickColor = nil,
+	cosmetics = {frame = "Неон", style = "Простой", title = "Новичок", bg = "Тёмный", color = "Белый"},
 	stats = {studs = 0, jumps = 0, air = 0, deaths = 0, time = 0},
 	settings = {intensity = 1, quality = 1, life = 1, maxFx = 20, auras = true, xpPerSec = 0.1,
 		fpsCap = 60},
@@ -199,6 +207,234 @@ local REWARDS = {
 	[12] = {text = "Эффект прыжка: Космос", unlock = "jump:Космос"},
 	[15] = {text = "Титул «Бог прыжков» + красный ник", title = "Бог прыжков", color = Color3.fromRGB(255, 70, 70)},
 }
+-- КОСМЕТИКА: рамки, стили ника, титулы, фоны профиля и цвета
+local function rainbowSequence()
+	return ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 95, 95)),
+		ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255, 205, 90)),
+		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(120, 255, 150)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(90, 200, 255)),
+		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(165, 120, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 95, 95)),
+	})
+end
+
+local FRAMES = {
+	{cat = "frame", name = "Неон", icon = "🔮", req = 1, decor = "none", thick = 3,
+		c1 = Color3.fromRGB(170, 130, 255), c2 = Color3.fromRGB(70, 40, 190)},
+	{cat = "frame", name = "Минимал", icon = "◻️", req = 1, decor = "minimal", thick = 2,
+		c1 = Color3.fromRGB(238, 238, 245), c2 = Color3.fromRGB(150, 150, 165)},
+	{cat = "frame", name = "Золото", icon = "👑", req = 3, decor = "royal", thick = 4,
+		c1 = Color3.fromRGB(255, 232, 150), c2 = Color3.fromRGB(205, 130, 20)},
+	{cat = "frame", name = "Серебро", icon = "🪙", req = 4, decor = "dots", thick = 3,
+		c1 = Color3.fromRGB(240, 245, 255), c2 = Color3.fromRGB(130, 145, 165)},
+	{cat = "frame", name = "Сакура", icon = "🌸", req = 5, decor = "petals", thick = 3,
+		c1 = Color3.fromRGB(255, 210, 230), c2 = Color3.fromRGB(255, 110, 170)},
+	{cat = "frame", name = "Кибер", icon = "🟦", req = 6, decor = "cyber", thick = 3,
+		c1 = Color3.fromRGB(80, 240, 255), c2 = Color3.fromRGB(255, 70, 220)},
+	{cat = "frame", name = "Кавай", icon = "💗", req = 7, decor = "hearts", thick = 3,
+		c1 = Color3.fromRGB(255, 170, 220), c2 = Color3.fromRGB(255, 240, 250)},
+	{cat = "frame", name = "Лёд", icon = "❄️", req = 8, decor = "snow", thick = 3,
+		c1 = Color3.fromRGB(220, 250, 255), c2 = Color3.fromRGB(80, 170, 255)},
+	{cat = "frame", name = "Космос", icon = "🌌", req = 9, decor = "stars", thick = 3,
+		c1 = Color3.fromRGB(200, 170, 255), c2 = Color3.fromRGB(50, 20, 150)},
+	{cat = "frame", name = "Неко", icon = "🐾", req = 10, decor = "ears", thick = 3,
+		c1 = Color3.fromRGB(255, 190, 220), c2 = Color3.fromRGB(120, 70, 90)},
+	{cat = "frame", name = "Глитч", icon = "📺", req = 11, decor = "glitch", thick = 3, glitch = true,
+		c1 = Color3.fromRGB(255, 60, 90), c2 = Color3.fromRGB(60, 220, 255)},
+	{cat = "frame", name = "Огонь", icon = "🔥", req = 12, decor = "flames", thick = 4,
+		c1 = Color3.fromRGB(255, 230, 140), c2 = Color3.fromRGB(255, 60, 20)},
+	{cat = "frame", name = "Стекло", icon = "🫧", req = 13, decor = "glass", thick = 2,
+		c1 = Color3.fromRGB(220, 240, 255), c2 = Color3.fromRGB(120, 160, 200)},
+	{cat = "frame", name = "Корпоратив", icon = "💼", req = 14, decor = "brackets", thick = 3,
+		c1 = Color3.fromRGB(90, 150, 255), c2 = Color3.fromRGB(20, 45, 110)},
+	{cat = "frame", name = "Махо", icon = "✨", req = 15, decor = "sparkles", thick = 3,
+		c1 = Color3.fromRGB(255, 210, 245), c2 = Color3.fromRGB(180, 130, 255)},
+	{cat = "frame", name = "Корона", icon = "🏆", req = 16, decor = "crown", thick = 4,
+		c1 = Color3.fromRGB(255, 242, 175), c2 = Color3.fromRGB(205, 135, 20)},
+	{cat = "frame", name = "Изумруд", icon = "💚", req = 17, decor = "vines", thick = 3,
+		c1 = Color3.fromRGB(160, 255, 195), c2 = Color3.fromRGB(20, 130, 85)},
+	{cat = "frame", name = "Луна", icon = "🌙", req = 18, decor = "moon", thick = 3,
+		c1 = Color3.fromRGB(230, 240, 255), c2 = Color3.fromRGB(80, 100, 180)},
+	{cat = "frame", name = "Лента", icon = "🎀", req = 19, decor = "ribbon", thick = 3,
+		c1 = Color3.fromRGB(255, 180, 210), c2 = Color3.fromRGB(180, 40, 90)},
+	{cat = "frame", name = "Бабочка", icon = "🦋", req = 20, decor = "butterfly", thick = 3,
+		c1 = Color3.fromRGB(180, 160, 255), c2 = Color3.fromRGB(70, 190, 255)},
+	{cat = "frame", name = "Ноты", icon = "🎵", req = 21, decor = "notes", thick = 3,
+		c1 = Color3.fromRGB(210, 170, 255), c2 = Color3.fromRGB(90, 40, 160)},
+	{cat = "frame", name = "Зима", icon = "🌨️", req = 22, decor = "snow", thick = 3,
+		c1 = Color3.fromRGB(240, 250, 255), c2 = Color3.fromRGB(110, 160, 220)},
+	{cat = "frame", name = "Император", icon = "👑", req = 24, decor = "royal", thick = 4,
+		c1 = Color3.fromRGB(255, 210, 120), c2 = Color3.fromRGB(140, 20, 30)},
+	{cat = "frame", name = "Радуга", icon = "🌈", req = 26, decor = "stars", thick = 4, rainbow = true},
+}
+
+local STYLES = {
+	{cat = "style", name = "Простой", icon = "✒️", req = 1, font = Enum.Font.Gotham,
+		color = Color3.fromRGB(242, 242, 247)},
+	{cat = "style", name = "Минимал", icon = "◻️", req = 1, font = Enum.Font.Gotham,
+		color = Color3.fromRGB(235, 235, 240), outline = true, outlineColor = Color3.fromRGB(20, 20, 24),
+		outlineThickness = 1},
+	{cat = "style", name = "Неон", icon = "💜", req = 2, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(200, 170, 255), c2 = Color3.fromRGB(95, 60, 220), outline = true,
+		outlineColor = Color3.fromRGB(45, 20, 90), outlineThickness = 1.5},
+	{cat = "style", name = "Золото", icon = "🏅", req = 4, font = Enum.Font.Garamond,
+		c1 = Color3.fromRGB(255, 244, 185), c2 = Color3.fromRGB(255, 165, 40), outline = true,
+		outlineColor = Color3.fromRGB(80, 50, 0), outlineThickness = 1.5},
+	{cat = "style", name = "Серебро", icon = "🪙", req = 5, font = Enum.Font.Bodoni,
+		c1 = Color3.fromRGB(255, 255, 255), c2 = Color3.fromRGB(140, 155, 175), outline = true,
+		outlineColor = Color3.fromRGB(30, 35, 45), outlineThickness = 1},
+	{cat = "style", name = "Сакура", icon = "🌸", req = 6, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(255, 225, 238), c2 = Color3.fromRGB(255, 125, 180), shadow = true,
+		prefix = "🌸 "},
+	{cat = "style", name = "Кавай", icon = "💗", req = 7, font = Enum.Font.Cartoon,
+		c1 = Color3.fromRGB(255, 170, 220), c2 = Color3.fromRGB(255, 245, 250), prefix = "♡ ",
+		suffix = " ♡", outline = true, outlineColor = Color3.fromRGB(120, 40, 80), outlineThickness = 1},
+	{cat = "style", name = "Неко", icon = "🐾", req = 8, font = Enum.Font.Cartoon,
+		c1 = Color3.fromRGB(255, 200, 230), c2 = Color3.fromRGB(255, 255, 255), prefix = "🐾 ",
+		suffix = " ~", shadow = true},
+	{cat = "style", name = "Сенпай", icon = "🎌", req = 9, font = Enum.Font.GothamBlack,
+		c1 = Color3.fromRGB(255, 90, 90), c2 = Color3.fromRGB(255, 220, 220), upper = true,
+		prefix = "「", suffix = "」", outline = true, outlineColor = Color3.fromRGB(90, 0, 0),
+		outlineThickness = 2},
+	{cat = "style", name = "Манга", icon = "📖", req = 10, font = Enum.Font.GothamBlack,
+		color = Color3.fromRGB(250, 250, 250), upper = true, outline = true,
+		outlineColor = Color3.fromRGB(0, 0, 0), outlineThickness = 3},
+	{cat = "style", name = "Махо", icon = "✨", req = 11, font = Enum.Font.Fantasy,
+		rainbow = true, prefix = "✧ ", suffix = " ✧", outline = true,
+		outlineColor = Color3.fromRGB(120, 90, 160), outlineThickness = 1},
+	{cat = "style", name = "Кибер", icon = "🟦", req = 12, font = Enum.Font.Code,
+		c1 = Color3.fromRGB(80, 240, 255), c2 = Color3.fromRGB(255, 70, 220), glitch = true},
+	{cat = "style", name = "Глитч", icon = "📺", req = 13, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(255, 60, 90), c2 = Color3.fromRGB(60, 220, 255), glitch = true},
+	{cat = "style", name = "Идол", icon = "🎤", req = 14, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(255, 230, 120), c2 = Color3.fromRGB(255, 120, 190), prefix = "♪ ",
+		suffix = " ♪", shadow = true},
+	{cat = "style", name = "Звёздный", icon = "✦", req = 15, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(220, 190, 255), c2 = Color3.fromRGB(90, 120, 255), prefix = "✦ ",
+		shadow = true},
+	{cat = "style", name = "Луна", icon = "🌙", req = 16, font = Enum.Font.Fantasy,
+		c1 = Color3.fromRGB(240, 250, 255), c2 = Color3.fromRGB(130, 150, 230), prefix = "🌙 ",
+		outline = true, outlineColor = Color3.fromRGB(20, 30, 70), outlineThickness = 1},
+	{cat = "style", name = "Графит", icon = "⬛", req = 17, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(210, 210, 220), c2 = Color3.fromRGB(90, 90, 100)},
+	{cat = "style", name = "Стекло", icon = "🫧", req = 18, font = Enum.Font.Gotham,
+		c1 = Color3.fromRGB(255, 255, 255), c2 = Color3.fromRGB(180, 220, 255), shadow = true},
+	{cat = "style", name = "Корпоратив", icon = "💼", req = 19, font = Enum.Font.SourceSansBold,
+		color = Color3.fromRGB(110, 180, 255)},
+	{cat = "style", name = "Моно", icon = "⌨️", req = 20, font = Enum.Font.Code,
+		color = Color3.fromRGB(230, 255, 230), outline = true, outlineColor = Color3.fromRGB(30, 50, 30),
+		outlineThickness = 1},
+	{cat = "style", name = "Закат", icon = "🌇", req = 22, font = Enum.Font.GothamBold,
+		c1 = Color3.fromRGB(255, 210, 120), c2 = Color3.fromRGB(255, 90, 140), shadow = true},
+}
+
+local TITLES = {
+	{cat = "title", name = "Новичок", icon = "🌱", req = 1, color = Color3.fromRGB(235, 235, 245),
+		bg1 = Color3.fromRGB(50, 50, 65), bg2 = Color3.fromRGB(20, 20, 28)},
+	{cat = "title", name = "Боец", icon = "🥊", req = 2, color = Color3.fromRGB(80, 220, 130),
+		bg1 = Color3.fromRGB(20, 70, 45), bg2 = Color3.fromRGB(10, 30, 20)},
+	{cat = "title", name = "Ветеран", icon = "🎖️", req = 5, color = Color3.fromRGB(100, 180, 255),
+		bg1 = Color3.fromRGB(20, 45, 90), bg2 = Color3.fromRGB(10, 20, 45)},
+	{cat = "title", name = "Мастер", icon = "🛠️", req = 8, color = Color3.fromRGB(190, 130, 255),
+		bg1 = Color3.fromRGB(55, 25, 90), bg2 = Color3.fromRGB(25, 10, 45)},
+	{cat = "title", name = "Легенда", icon = "🏅", req = 10, color = Color3.fromRGB(255, 200, 80),
+		bg1 = Color3.fromRGB(90, 65, 15), bg2 = Color3.fromRGB(40, 25, 5)},
+	{cat = "title", name = "Космонавт", icon = "🚀", req = 12, color = Color3.fromRGB(200, 190, 255),
+		bg1 = Color3.fromRGB(50, 45, 100), bg2 = Color3.fromRGB(20, 15, 50)},
+	{cat = "title", name = "Бог прыжков", icon = "⚡", req = 15, color = Color3.fromRGB(255, 80, 80),
+		bg1 = Color3.fromRGB(90, 20, 20), bg2 = Color3.fromRGB(40, 5, 5)},
+	{cat = "title", name = "Сакура", icon = "🌸", req = 18, color = Color3.fromRGB(255, 160, 210),
+		bg1 = Color3.fromRGB(90, 40, 65), bg2 = Color3.fromRGB(45, 15, 35), font = Enum.Font.GothamBold},
+	{cat = "title", name = "Тень", icon = "🌑", req = 20, color = Color3.fromRGB(160, 160, 175),
+		bg1 = Color3.fromRGB(40, 40, 50), bg2 = Color3.fromRGB(15, 15, 20)},
+	{cat = "title", name = "Император", icon = "👑", req = 25, color = Color3.fromRGB(255, 160, 60),
+		bg1 = Color3.fromRGB(90, 45, 10), bg2 = Color3.fromRGB(45, 15, 5)},
+	{cat = "title", name = "Сенпай", icon = "🎌", req = 6, color = Color3.fromRGB(255, 120, 140),
+		bg1 = Color3.fromRGB(90, 20, 35), bg2 = Color3.fromRGB(40, 5, 15), upper = true,
+		font = Enum.Font.GothamBlack},
+	{cat = "title", name = "Неко", icon = "🐾", req = 9, color = Color3.fromRGB(255, 190, 230),
+		bg1 = Color3.fromRGB(90, 50, 75), bg2 = Color3.fromRGB(45, 20, 40), font = Enum.Font.Cartoon},
+	{cat = "title", name = "Кавай", icon = "💗", req = 7, color = Color3.fromRGB(255, 150, 210),
+		bg1 = Color3.fromRGB(100, 45, 80), bg2 = Color3.fromRGB(50, 15, 40), font = Enum.Font.Cartoon},
+	{cat = "title", name = "Махо", icon = "✨", req = 13, color = Color3.fromRGB(230, 200, 255),
+		bg1 = Color3.fromRGB(70, 50, 110), bg2 = Color3.fromRGB(30, 20, 60), font = Enum.Font.Fantasy},
+	{cat = "title", name = "Кибер", icon = "🟦", req = 16, color = Color3.fromRGB(90, 245, 255),
+		bg1 = Color3.fromRGB(15, 70, 90), bg2 = Color3.fromRGB(5, 30, 45), font = Enum.Font.Code},
+	{cat = "title", name = "Глитч", icon = "📺", req = 17, color = Color3.fromRGB(255, 80, 110),
+		bg1 = Color3.fromRGB(70, 20, 35), bg2 = Color3.fromRGB(20, 40, 60), font = Enum.Font.GothamBold},
+	{cat = "title", name = "Идол", icon = "🎤", req = 21, color = Color3.fromRGB(255, 220, 130),
+		bg1 = Color3.fromRGB(95, 60, 20), bg2 = Color3.fromRGB(50, 20, 40), font = Enum.Font.GothamBold},
+	{cat = "title", name = "Снежинка", icon = "❄️", req = 19, color = Color3.fromRGB(210, 245, 255),
+		bg1 = Color3.fromRGB(35, 70, 95), bg2 = Color3.fromRGB(15, 35, 50)},
+	{cat = "title", name = "Луна", icon = "🌙", req = 23, color = Color3.fromRGB(220, 230, 255),
+		bg1 = Color3.fromRGB(40, 50, 95), bg2 = Color3.fromRGB(15, 20, 45), font = Enum.Font.Fantasy},
+	{cat = "title", name = "Радуга", icon = "🌈", req = 26, color = Color3.fromRGB(255, 255, 255),
+		bg1 = Color3.fromRGB(60, 40, 90), bg2 = Color3.fromRGB(25, 15, 45), font = Enum.Font.GothamBold},
+}
+
+local BANNERS = {
+	{cat = "bg", name = "Тёмный", icon = "🌑", req = 1, decor = "minimal",
+		c1 = Color3.fromRGB(42, 42, 56), c2 = Color3.fromRGB(14, 14, 20)},
+	{cat = "bg", name = "Неон", icon = "💜", req = 3, decor = "bokeh",
+		c1 = Color3.fromRGB(120, 85, 255), c2 = Color3.fromRGB(38, 12, 92)},
+	{cat = "bg", name = "Сакура", icon = "🌸", req = 6, decor = "petals",
+		c1 = Color3.fromRGB(255, 150, 200), c2 = Color3.fromRGB(90, 35, 70)},
+	{cat = "bg", name = "Космос", icon = "🌌", req = 9, decor = "stars",
+		c1 = Color3.fromRGB(110, 70, 220), c2 = Color3.fromRGB(16, 8, 42)},
+	{cat = "bg", name = "Огонь", icon = "🔥", req = 12, decor = "flames",
+		c1 = Color3.fromRGB(255, 120, 40), c2 = Color3.fromRGB(52, 10, 6)},
+	{cat = "bg", name = "Лёд", icon = "❄️", req = 15, decor = "snow",
+		c1 = Color3.fromRGB(120, 200, 255), c2 = Color3.fromRGB(18, 42, 62)},
+	{cat = "bg", name = "Аврора", icon = "🌈", req = 18, decor = "aurora", rainbow = true},
+	{cat = "bg", name = "Кибер", icon = "🟦", req = 20, decor = "cyber",
+		c1 = Color3.fromRGB(20, 80, 110), c2 = Color3.fromRGB(60, 10, 70)},
+	{cat = "bg", name = "Закат", icon = "🌇", req = 22, decor = "waves",
+		c1 = Color3.fromRGB(255, 170, 90), c2 = Color3.fromRGB(120, 30, 80)},
+	{cat = "bg", name = "Океан", icon = "🌊", req = 24, decor = "ocean",
+		c1 = Color3.fromRGB(40, 120, 180), c2 = Color3.fromRGB(8, 30, 60)},
+	{cat = "bg", name = "Ночь", icon = "🌙", req = 26, decor = "night",
+		c1 = Color3.fromRGB(30, 40, 90), c2 = Color3.fromRGB(8, 10, 30)},
+	{cat = "bg", name = "Облака", icon = "☁️", req = 5, decor = "clouds",
+		c1 = Color3.fromRGB(130, 170, 220), c2 = Color3.fromRGB(60, 80, 120)},
+	{cat = "bg", name = "Сердце", icon = "💗", req = 8, decor = "hearts",
+		c1 = Color3.fromRGB(160, 50, 90), c2 = Color3.fromRGB(50, 15, 30)},
+	{cat = "bg", name = "Ноты", icon = "🎵", req = 11, decor = "notes",
+		c1 = Color3.fromRGB(90, 50, 140), c2 = Color3.fromRGB(25, 10, 45)},
+	{cat = "bg", name = "Бабочки", icon = "🦋", req = 14, decor = "butterflies",
+		c1 = Color3.fromRGB(80, 60, 150), c2 = Color3.fromRGB(20, 30, 80)},
+	{cat = "bg", name = "Конфетти", icon = "🎉", req = 17, decor = "confetti",
+		c1 = Color3.fromRGB(70, 50, 100), c2 = Color3.fromRGB(20, 15, 35)},
+	{cat = "bg", name = "Минимал", icon = "◻️", req = 4, decor = "minimal",
+		c1 = Color3.fromRGB(55, 55, 65), c2 = Color3.fromRGB(20, 20, 26)},
+	{cat = "bg", name = "Королевский", icon = "👑", req = 28, decor = "royal",
+		c1 = Color3.fromRGB(95, 60, 20), c2 = Color3.fromRGB(35, 15, 10)},
+}
+
+local NICKCOLORS = {
+	{cat = "color", name = "Белый", icon = "⚪", req = 1, color = Color3.fromRGB(242, 242, 247)},
+	{cat = "color", name = "Красный", icon = "🔴", req = 2, color = Color3.fromRGB(255, 90, 90)},
+	{cat = "color", name = "Оранжевый", icon = "🟠", req = 3, color = Color3.fromRGB(255, 160, 70)},
+	{cat = "color", name = "Жёлтый", icon = "🟡", req = 4, color = Color3.fromRGB(255, 225, 90)},
+	{cat = "color", name = "Зелёный", icon = "🟢", req = 5, color = Color3.fromRGB(95, 220, 130)},
+	{cat = "color", name = "Мятный", icon = "🟩", req = 6, color = Color3.fromRGB(100, 255, 200)},
+	{cat = "color", name = "Голубой", icon = "🔵", req = 7, color = Color3.fromRGB(90, 200, 255)},
+	{cat = "color", name = "Синий", icon = "🔷", req = 8, color = Color3.fromRGB(95, 140, 255)},
+	{cat = "color", name = "Фиолетовый", icon = "🟣", req = 9, color = Color3.fromRGB(180, 120, 255)},
+	{cat = "color", name = "Розовый", icon = "🩷", req = 10, color = Color3.fromRGB(255, 140, 200)},
+	{cat = "color", name = "Золотой", icon = "🟨", req = 11, color = Color3.fromRGB(255, 210, 90)},
+	{cat = "color", name = "Ледяной", icon = "🧊", req = 12, color = Color3.fromRGB(190, 245, 255)},
+}
+
+local COSMETICS, COSM_BY = {}, {}
+
+for _, list in {FRAMES, STYLES, TITLES, BANNERS, NICKCOLORS} do
+	for _, item in list do
+		COSMETICS[#COSMETICS + 1] = item
+		COSM_BY[item.cat .. ":" .. item.name] = item
+	end
+end
+
 local JUMP = {
 	{name = "Искры", color = Color3.fromRGB(255, 210, 90), speed = 20, size = 0.5, accel = Vector3.new(0, -25, 0)},
 	{name = "Волна", color = Color3.fromRGB(90, 220, 255), speed = 6, size = 0.8, accel = Vector3.zero, ring = true},
@@ -284,8 +520,10 @@ end
 -- КАРКАС GUI
 ------------------------------------------------------------
 local gui = new("ScreenGui", {Name = "KoiyokiVisuals", ResetOnSpawn = false, IgnoreGuiInset = true}, player:WaitForChild("PlayerGui"))
+-- Active включаем только когда меню открыто: закрытая невидимая плашка
+-- не должна перехватывать тапы по островку на телефоне.
 local root = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
-	BackgroundTransparency = 1, Visible = false}, gui)
+	BackgroundTransparency = 1, Visible = false, Active = false}, gui)
 local pop = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1}, root)
 local popScale = new("UIScale", {}, pop)
@@ -326,20 +564,46 @@ local function setMenu(open)
 	local my = menuTok
 	if open then
 		root.Visible = true
+		root.Active = true
 		popScale.Scale = 0.94
 		root.BackgroundTransparency = 1
 		TS:Create(popScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Scale = 1}):Play()
 		TS:Create(root, TweenInfo.new(0.25), {BackgroundTransparency = 1 - S.theme.dim}):Play()
 	else
+		root.Active = false
 		TS:Create(popScale, TweenInfo.new(0.18), {Scale = 0.94}):Play()
 		TS:Create(root, TweenInfo.new(0.18), {BackgroundTransparency = 1}):Play()
 		task.delay(0.18, function() if menuTok == my then root.Visible = false end end)
 	end
-	refreshAll()
+	pcall(refreshAll)
 end
+
+-- Страховка от ошибки ниже по коду: если основной поток упал до финального
+-- setMenu(true), меню всё равно откроется само.
+task.delay(1.5, function()
+	if menuTok == 0 then pcall(setMenu, true) end
+end)
 
 local titleL = label(canvas, "", 44, 22, 430, 46, 34, C.text, true)
 local subL = label(canvas, "", 46, 72, 430, 22, 15, C.sub)
+
+-- Текущий плейс: чтобы меню не путалось между проектами
+local PLACE_ID = game.PlaceId
+local PLACE_NAME = (game.Name ~= "" and game.Name) or ("Плейс " .. PLACE_ID)
+local function placeText()
+	local n = PLACE_NAME
+	if not n or n == "" or n == "Game" then n = "Плейс " .. PLACE_ID end
+	return "🌐 " .. n .. "   ·   PlaceId " .. PLACE_ID
+end
+local placeL = label(canvas, "", 46, 94, 1100, 16, 11, C.sub)
+placeL.Text = placeText()
+task.spawn(function()
+	local ok, info = pcall(function() return MPS:GetProductInfo(PLACE_ID, Enum.InfoType.Asset) end)
+	if ok and info and info.Name and info.Name ~= "" then
+		PLACE_NAME = info.Name
+		placeL.Text = placeText()
+	end
+end)
 
 local function pill(x, y, w, h)
 	local f = new("Frame", {Position = px(x, y), Size = px(w, h), BackgroundColor3 = C.card, BackgroundTransparency = 0.2}, canvas)
@@ -374,7 +638,7 @@ local function makePage()
 	table.insert(pages, f)
 	return f
 end
-local pHome, pJump, pDeath, pMusic, pAcc, pSet = makePage(), makePage(), makePage(), makePage(), makePage(), makePage()
+local pHome, pJump, pDeath, pMusic, pCos, pSet = makePage(), makePage(), makePage(), makePage(), makePage(), makePage()
 local RX = 690
 
 local curPage = 1
@@ -383,6 +647,7 @@ local PAGE_INFO = {
 	{"home"}, {"Эффекты прыжка", "Выбери эффект и прокачивай его ауру"},
 	{"Смерть и скин", "Эффекты смерти и локальный скинченджер"},
 	{"Музыка", "Твоя библиотека по ID"},
+	{"Косметика", "Рамки, стили ника, титулы и фоны профиля"},
 	{"Настройки", "Сделай koiyoki visuals под себя"},
 }
 local function greeting()
@@ -399,7 +664,7 @@ stroke(dock, 0.8)
 new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6),
 	HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center}, dock)
 new("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8)}, dock)
-local TABS = {{"🏠", "Главная"}, {"✨", "Прыжки"}, {"💀", "Смерть/Скин"}, {"🎵", "Музыка"}, {"👒", "Аксессуары"}, {"⚙️", "Настройки"}}
+local TABS = {{"🏠", "Главная"}, {"✨", "Прыжки"}, {"💀", "Смерть/Скин"}, {"🎵", "Музыка"}, {"🎨", "Косметика"}, {"⚙️", "Настройки"}}
 local tabBtns = {}
 local function showPage(idx)
 	curPage = idx
@@ -442,6 +707,12 @@ local WATER_HI = Color3.fromRGB(206, 242, 255)
 local WATER_MID = Color3.fromRGB(92, 196, 255)
 local STAR_HI = Color3.fromRGB(228, 216, 255)
 local STAR_MID = Color3.fromRGB(150, 110, 255)
+local SPARK_HI = Color3.fromRGB(255, 245, 190)
+local SPARK_MID = Color3.fromRGB(255, 200, 70)
+local SPARK_LOW = Color3.fromRGB(255, 120, 20)
+local FIRE_HI = Color3.fromRGB(255, 225, 140)
+local FIRE_MID = Color3.fromRGB(255, 120, 40)
+local SMOKE_GREY = Color3.fromRGB(95, 88, 85)
 
 local function sakuraColor()
 	return SAKURA[math.random(1, #SAKURA)]
@@ -669,6 +940,33 @@ local function burst(pos, color, count, def, life)
 		Rotation = NumberRange.new(0, 360)}, h)
 	em:Emit(count)
 	task.delay(life + 0.4, function() h:Destroy() activeFx -= 1 end)
+end
+
+-- настоящие искры-осколки: короткие неоновые штрихи с хвостом,
+-- как лепестки у сакуры и разряды у молнии
+local function sparkShards(pos, color, count, life)
+	count = math.clamp(math.floor(count), 0, MOBILE and 10 or 18)
+	life = life or 0.45
+	for i = 1, count do
+		local ang = math.random() * math.pi * 2
+		local dir = Vector3.new(math.cos(ang), 0.5 + math.random() * 2.2, math.sin(ang)).Unit
+		local p = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.Neon, Color = color,
+			Size = Vector3.new(0.1, 0.1, 0.7 + math.random() * 0.8),
+			CFrame = CFrame.lookAt(pos, pos + dir), Transparency = 0.05}, workspace)
+		local a0 = new("Attachment", {Position = Vector3.new(0, 0, 0.35)}, p)
+		local a1 = new("Attachment", {Position = Vector3.new(0, 0, -0.35)}, p)
+		new("Trail", {Attachment0 = a0, Attachment1 = a1, Color = ColorSequence.new(color),
+			Lifetime = 0.32, MinLength = 0.05, FaceCamera = true, LightEmission = 1,
+			Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1),
+				NumberSequenceKeypoint.new(1, 1)}),
+			WidthScale = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55),
+				NumberSequenceKeypoint.new(1, 0)})}, p)
+		local target = p.CFrame * CFrame.new(0, 0, -(2 + math.random() * 3))
+		TS:Create(p, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{CFrame = target, Transparency = 1, Size = Vector3.new(0.05, 0.05, 0.2)}):Play()
+		Debris:AddItem(p, life + 0.2)
+	end
 end
 -- расходящееся кольцо воды: сегменты собраны в модель и реально растут от центра
 local function waterRipple(center, color, radius, life, opt)
@@ -993,6 +1291,11 @@ local function doJump(hrp)
 			{speed = 8, size = 0.42, accel = Vector3.new(0, 9, 0), spread = Vector2.new(180, 180),
 				seq = {ColorSequenceKeypoint.new(0, STAR_HI), ColorSequenceKeypoint.new(0.55, STAR_MID),
 					ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 14, 60))}}, 0.7)
+		-- яркие звёздочки поверх тёмной пыли
+		burst(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 232, 255),
+			math.floor((8 + lv * 2) * st.quality * st.intensity),
+			{speed = 16, size = 0.3, accel = Vector3.new(0, 6, 0), spread = Vector2.new(180, 180)}, 0.55)
+		sparkShards(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 225, 255), 6 + lv, 0.5 * st.life)
 		return
 	end
 
@@ -1002,6 +1305,12 @@ local function doJump(hrp)
 			-- вода: круги по воде, капли и лужа
 			waterWaves(hrp.Position, def.color, maxR, (1.0 + 0.15 * lv) * st.life)
 			flash(ground + Vector3.new(0, 0.45, 0), def.color, 4 * st.intensity, 0.35, 16)
+			-- фонтан брызг и пена
+			waterSplash(pos + Vector3.new(0, 1.1, 0), def.color, st.intensity * 1.15)
+			burst(ground + Vector3.new(0, 0.55, 0), WATER_HI, math.floor((12 + lv * 4) * st.quality * st.intensity),
+				{speed = 11 * st.intensity, size = 0.4, accel = Vector3.new(0, -26, 0),
+					spread = Vector2.new(65, 70)}, 0.95 * st.life)
+			flash(ground + Vector3.new(0, 0.5, 0), WATER_MID, 5 * st.intensity, 0.4 * st.life, 18)
 		else
 			-- космос: гладкие кольца
 			for w = 1, MOBILE and 2 or 3 do
@@ -1014,7 +1323,61 @@ local function doJump(hrp)
 			burst(ground + Vector3.new(0, 0.4, 0), def.color, math.floor((10 + lv * 3) * st.quality * st.intensity),
 				{speed = 6 * st.intensity, size = 0.5, accel = Vector3.new(0, 14, 0),
 					spread = Vector2.new(180, 30)}, life * 0.8)
+			-- звёздная пыль и туманность
+			burst(pos + Vector3.new(0, 1.0, 0), STAR_MID, math.floor((14 + lv * 4) * st.quality * st.intensity),
+				{speed = 9 * st.intensity, size = 0.55, accel = Vector3.new(0, 7, 0),
+					spread = Vector2.new(180, 180),
+					seq = {ColorSequenceKeypoint.new(0, STAR_HI),
+						ColorSequenceKeypoint.new(0.55, STAR_MID),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(30, 10, 70))}}, 1.0 * st.life)
+			sparkShards(pos + Vector3.new(0, 1.0, 0), STAR_HI, 6 + lv, 0.55 * st.life)
+			flash(ground + Vector3.new(0, 0.8, 0), def.color, 5 * st.intensity, 0.45 * st.life, 22)
 		end
+		return
+	end
+
+	-- ИСКРЫ: плотный золотой столб, горизонтальный веер и быстрые штрихи
+	if def.name == "Искры" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((16 + lv * 5) * q)
+		burst(pos + Vector3.new(0, 0.8, 0), SPARK_HI, cnt,
+			{speed = 20 * st.intensity, size = 0.5, accel = Vector3.new(0, -18, 0),
+				spread = Vector2.new(45, 70),
+				seq = {ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 235)),
+					ColorSequenceKeypoint.new(0.45, SPARK_HI),
+					ColorSequenceKeypoint.new(1, SPARK_LOW)}}, 0.6 * st.life)
+		burst(ground + Vector3.new(0, 0.25, 0), SPARK_MID, math.floor(cnt * 0.9),
+			{speed = 16 * st.intensity, size = 0.34, accel = Vector3.new(0, -8, 0),
+				spread = Vector2.new(180, 10),
+				seq = {ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 250, 210)),
+					ColorSequenceKeypoint.new(0.6, SPARK_MID),
+					ColorSequenceKeypoint.new(1, SPARK_LOW)}}, 0.75 * st.life)
+		burst(pos + Vector3.new(0, 1.3, 0), SPARK_HI, math.floor(9 * q),
+			{speed = 30 * st.intensity, size = 0.2, accel = Vector3.new(0, -26, 0),
+				spread = Vector2.new(28, 32)}, 0.4 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.1, 0), SPARK_HI, 8 + lv * 2, 0.55 * st.life)
+		flash(pos + Vector3.new(0, 1.2, 0), SPARK_HI, 5 * st.intensity, 0.25 * st.life, 16)
+		return
+	end
+
+	-- ОГОНЬ: пламя, угольки и дым
+	if def.name == "Огонь" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((14 + lv * 4) * q)
+		local fireTex = "rbxasset://textures/particles/fire_main.dds"
+		burst(pos + Vector3.new(0, 0.7, 0), FIRE_MID, cnt,
+			{tex = fireTex, speed = 12 * st.intensity, size = 1.5, accel = Vector3.new(0, 16, 0),
+				spread = Vector2.new(55, 55)}, 0.75 * st.life)
+		burst(pos + Vector3.new(0, 0.5, 0), FIRE_HI, math.floor(cnt * 0.8),
+			{speed = 20 * st.intensity, size = 0.3, accel = Vector3.new(0, -4, 0),
+				spread = Vector2.new(180, 180),
+				seq = {ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 170)),
+					ColorSequenceKeypoint.new(0.5, FIRE_MID),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 20, 0))}}, 0.9 * st.life)
+		burst(ground + Vector3.new(0, 0.5, 0), SMOKE_GREY, math.floor(8 * q),
+			{tex = "rbxasset://textures/particles/smoke_main.dds", speed = 5, size = 1.6,
+				accel = Vector3.new(0, 3, 0), spread = Vector2.new(180, 20), light = 0.05}, 1.1 * st.life)
+		flash(pos + Vector3.new(0, 1.2, 0), FIRE_MID, 6 * st.intensity, 0.35 * st.life, 20)
 		return
 	end
 
@@ -1046,6 +1409,67 @@ end
 local function bodyPoint(hrp, k)
 	return (hrp.CFrame * CFrame.new((math.random() - 0.5) * 1.5 * k, (math.random() - 0.25) * 2.5 * k,
 		(math.random() - 0.5) * 1.0 * k)).Position
+end
+
+-- общая «жизнь» ауры: движущийся след, сферический ореол и локальный свет
+local function auraTrail(parent, color, lv, st)
+	local a0 = new("Attachment", {Position = Vector3.new(0.55, 0, 0)}, parent)
+	local a1 = new("Attachment", {Position = Vector3.new(-0.55, 0, 0)}, parent)
+	local t = new("Trail", {
+		Attachment0 = a0,
+		Attachment1 = a1,
+		Color = ColorSequence.new(color),
+		Lifetime = 0.3 * (st and st.life or 1),
+		MinLength = 0.02,
+		FaceCamera = true,
+		LightEmission = 1,
+		Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.3),
+			NumberSequenceKeypoint.new(1, 1)}),
+		WidthScale = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.45 + 0.07 * lv),
+			NumberSequenceKeypoint.new(1, 0)}),
+	}, parent)
+	auraExtra[#auraExtra + 1] = t
+	auraExtra[#auraExtra + 1] = a0
+	auraExtra[#auraExtra + 1] = a1
+	return t
+end
+
+local function auraShell(hrp, color, lv, st)
+	local em = new("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Color = ColorSequence.new(color),
+		LightEmission = 1,
+		Rate = math.min(MOBILE and 35 or 70, (6 + lv * 4) * st.quality * st.intensity),
+		Lifetime = NumberRange.new(0.7 * st.life, 1.3 * st.life),
+		Speed = NumberRange.new(0.05, 0.5),
+		Shape = Enum.ParticleEmitterShape.Sphere,
+		ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.09 + 0.025 * lv),
+			NumberSequenceKeypoint.new(1, 0)}),
+		Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1),
+			NumberSequenceKeypoint.new(1, 1)}),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-120, 120),
+	}, hrp)
+	auraExtra[#auraExtra + 1] = em
+	return em
+end
+
+local function auraLight(hrp, color, brightness, range)
+	local l = new("PointLight", {Color = color, Brightness = brightness, Range = range}, hrp)
+	auraExtra[#auraExtra + 1] = l
+	return l
+end
+
+local function auraPulse(light, base, spread)
+	local my = auraTok
+	task.spawn(function()
+		while auraTok == my do
+			if not light.Parent then break end
+			light.Brightness = base + math.random() * spread
+			task.wait(0.07 + math.random() * 0.09)
+		end
+	end)
 end
 
 -- капля: отдельный эмиттер на части тела, чтобы вода стекала по всему персонажу
@@ -1104,6 +1528,9 @@ local function updateAura()
 			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 3, 0),
 			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1 + 0.03 * lv), NumberSequenceKeypoint.new(1, 0)}),
 			Transparency = NumberSequence.new(0.55, 1)}, hrp)
+		local bl = auraLight(hrp, RIM, 1.2, 14)
+		auraPulse(bl, 0.7, 1.5)
+		auraTrail(hrp, RIM, lv, st)
 		return
 	end
 
@@ -1118,6 +1545,7 @@ local function updateAura()
 			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -2.5, 0),
 			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.16 + 0.04 * lv),
 				NumberSequenceKeypoint.new(1, 0)}), Transparency = NumberSequence.new(0.25, 1)}, hrp)
+		auraLight(hrp, Color3.fromRGB(255, 170, 205), 0.5 + lv * 0.08, 9)
 		task.spawn(function()
 			local t = 0
 			while auraTok == my do
@@ -1164,6 +1592,7 @@ local function updateAura()
 			auraExtra[#auraExtra + 1] = mist
 			aura = mist
 		end
+		auraLight(hrp, WATER_MID, 0.5 + lv * 0.08, 9)
 		task.spawn(function()
 			while auraTok == my do
 				local c = player.Character
@@ -1189,6 +1618,10 @@ local function updateAura()
 			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -1.6, 0),
 			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.14 + 0.04 * lv), NumberSequenceKeypoint.new(1, 0)}),
 			Transparency = NumberSequence.new(0.2, 1)}, hrp)
+		local sl = auraLight(hrp, STAR_MID, 0.7, 10)
+		auraPulse(sl, 0.4, 0.9)
+		auraShell(hrp, STAR_HI, lv, st)
+		auraTrail(hrp, STAR_MID, lv, st)
 		task.spawn(function()
 			while auraTok == my do
 				local c = player.Character
@@ -1214,6 +1647,10 @@ local function updateAura()
 			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 1.5, 0),
 			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.14 + 0.03 * lv), NumberSequenceKeypoint.new(1, 0)}),
 			Transparency = NumberSequence.new(0.3, 1)}, hrp)
+		local cl = auraLight(hrp, def.color, 0.8, 11)
+		auraPulse(cl, 0.4, 1.0)
+		auraShell(hrp, STAR_HI, lv, st)
+		auraTrail(hrp, def.color, lv, st)
 		task.spawn(function()
 			while auraTok == my do
 				local c = player.Character
@@ -1228,14 +1665,94 @@ local function updateAura()
 		return
 	end
 
+	-- ИСКРЫ: золотое облако вокруг тела + ореол + след + вспышки у ног
+	if def.name == "Искры" then
+		local q = st.quality * st.intensity
+		aura = new("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds",
+			Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 252, 225)),
+				ColorSequenceKeypoint.new(0.5, SPARK_HI),
+				ColorSequenceKeypoint.new(1, SPARK_LOW)}),
+			LightEmission = 1, Rate = math.min(MOBILE and 90 or 170, (12 + lv * 8) * q),
+			Lifetime = NumberRange.new(0.5 * st.life, 1.1 * st.life),
+			Speed = NumberRange.new(0.4, 1.8 + 0.3 * lv),
+			SpreadAngle = Vector2.new(180, 180),
+			Acceleration = Vector3.new(0, 1.2, 0),
+			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15 + 0.05 * lv),
+				NumberSequenceKeypoint.new(0.7, 0.1 + 0.03 * lv),
+				NumberSequenceKeypoint.new(1, 0)}),
+			Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.05),
+				NumberSequenceKeypoint.new(0.75, 0.45), NumberSequenceKeypoint.new(1, 1)}),
+			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90)}, hrp)
+		auraShell(hrp, SPARK_HI, lv, st)
+		auraTrail(hrp, SPARK_HI, lv, st)
+		local sl = auraLight(hrp, SPARK_HI, 0.8, 8 + lv)
+		auraPulse(sl, 0.4, 0.9)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r and activeFx < st.maxFx then
+					local g = groundPoint(r.Position, 12)
+					burst(g + Vector3.new(0, 0.2, 0), SPARK_MID, math.floor(5 * q),
+						{speed = 4, size = 0.24, accel = Vector3.new(0, 7, 0),
+							spread = Vector2.new(180, 10)}, 0.55)
+				end
+				task.wait(0.9)
+			end
+		end)
+		return
+	end
+
+	-- ОГОНЬ: живое пламя, угольки, тёплый свет и след
+	if def.name == "Огонь" then
+		local q = st.quality * st.intensity
+		aura = new("ParticleEmitter", {Texture = "rbxasset://textures/particles/fire_main.dds",
+			Color = ColorSequence.new({ColorSequenceKeypoint.new(0, FIRE_HI),
+				ColorSequenceKeypoint.new(0.5, FIRE_MID),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 20, 0))}),
+			LightEmission = 1, Rate = math.min(MOBILE and 80 or 140, (14 + lv * 9) * q),
+			Lifetime = NumberRange.new(0.45 * st.life, 0.9 * st.life),
+			Speed = NumberRange.new(0.4, 1.6 + 0.25 * lv),
+			SpreadAngle = Vector2.new(35, 360),
+			Acceleration = Vector3.new(0, 9, 0),
+			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.35 + 0.09 * lv),
+				NumberSequenceKeypoint.new(0.55, 0.26 + 0.06 * lv),
+				NumberSequenceKeypoint.new(1, 0)}),
+			Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15),
+				NumberSequenceKeypoint.new(0.75, 0.4), NumberSequenceKeypoint.new(1, 1)}),
+			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-90, 90)}, hrp)
+		local embers = new("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds",
+			Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 235, 170)),
+				ColorSequenceKeypoint.new(0.6, FIRE_MID),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 25, 0))}),
+			LightEmission = 1, Rate = math.min(MOBILE and 35 or 70, (6 + lv * 5) * q),
+			Lifetime = NumberRange.new(0.8 * st.life, 1.6 * st.life),
+			Speed = NumberRange.new(1, 3 + lv), SpreadAngle = Vector2.new(20, 360),
+			Acceleration = Vector3.new(0, 3.5, 0),
+			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1 + 0.03 * lv),
+				NumberSequenceKeypoint.new(1, 0)}),
+			Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1),
+				NumberSequenceKeypoint.new(0.8, 0.4), NumberSequenceKeypoint.new(1, 1)})}, hrp)
+		auraExtra[#auraExtra + 1] = embers
+		auraTrail(hrp, FIRE_MID, lv, st)
+		local fl = auraLight(hrp, FIRE_MID, 1.2, 12)
+		auraPulse(fl, 0.7, 1.6)
+		return
+	end
+
 	-- обычная аура частиц: мягкое облако вокруг тела
 	aura = new("ParticleEmitter", {Texture = def.tex or "rbxasset://textures/particles/sparkles_main.dds",
-		Color = ColorSequence.new(def.color), LightEmission = 1,
-		Rate = math.min(200, (2 + lv * lv * 3) * st.quality * st.intensity),
+		Color = ColorSequence.new({ColorSequenceKeypoint.new(0, def.color),
+			ColorSequenceKeypoint.new(1, def.color:Lerp(Color3.new(0, 0, 0), 0.6))}),
+		LightEmission = 1,
+		Rate = math.min(180, (8 + lv * 5) * st.quality * st.intensity),
 		Lifetime = NumberRange.new(0.6 * st.life, 1.1 * st.life), Speed = NumberRange.new(0.5, 1 + lv),
 		SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 2, 0),
-		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15 + 0.12 * lv), NumberSequenceKeypoint.new(1, 0)}),
-		Transparency = NumberSequence.new(0.9 - 0.12 * lv, 1)}, hrp)
+		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.16 + 0.05 * lv), NumberSequenceKeypoint.new(1, 0)}),
+		Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.15),
+			NumberSequenceKeypoint.new(0.7, 0.4), NumberSequenceKeypoint.new(1, 1)})}, hrp)
+	auraShell(hrp, def.color, lv, st)
+	auraTrail(hrp, def.color, lv, st)
 end
 
 local function playDeath(ch)
@@ -1297,7 +1814,7 @@ local function gainXP(n)
 		S.level += 1
 		local r = REWARDS[S.level]
 		if r then
-			if r.title then S.title = r.title end
+			if r.title then S.title = r.title S.cosmetics.title = r.title end
 			if r.color then S.color = r.color end
 			if r.unlock then unlocked[r.unlock] = true end
 		end
@@ -1364,8 +1881,10 @@ local function fmt(t) return string.format("%d:%02d", t // 60, t % 60) end
 -- ПЛАВАЮЩИЙ ОСТРОВ
 ------------------------------------------------------------
 local ISLAND_POS = UDim2.new(0.5, 0, 0, (UIS.TouchEnabled and not UIS.KeyboardEnabled) and 54 or 14)
+-- полупрозрачная плашка: прозрачностью управляет настройка «Прозрачность острова»
 local island = new("Frame", {AnchorPoint = Vector2.new(0.5, 0), Position = ISLAND_POS, Size = px(200, 40),
-	BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.05}, gui)
+	BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = THEME_DEFAULT.islandTr,
+	Active = true}, gui)
 corner(island, 20)
 stroke(island, 0.75)
 local islandText = new("TextLabel", {BackgroundTransparency = 1, Position = px(18, 0), Size = UDim2.new(1, -36, 1, 0),
@@ -1394,7 +1913,11 @@ onRefresh(function()
 	local txt, w
 	if menuOpen then txt, w = "✕   Закрыть", 170
 	elseif playing then txt, w = "♪  " .. curName(), 280
-	else txt, w = "◆  koiyoki visuals", 210 end
+	else
+		local short = PLACE_NAME
+		if not short or short == "" or short == "Game" then short = "koiyoki visuals" end
+		txt, w = "◆  " .. short, 250
+	end
 	islandText.Text = txt
 	islandText.TextXAlignment = playing and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
 	islandText.Size = UDim2.new(1, playing and -64 or -36, 1, 0)
@@ -1405,6 +1928,13 @@ end)
 -- перетаскивание / тап
 do
 	local dragging, moved, dragStart, startPos = false, false, nil, nil
+	local lastTap, suppressTap = 0, 0
+	local function islandToggle()
+		local now = os.clock()
+		if now - lastTap < 0.35 then return end
+		lastTap = now
+		setMenu(not menuOpen)
+	end
 	islandBtn.InputBegan:Connect(function(i)
 		if isPointer(i) then
 			dragging, moved = true, false
@@ -1414,11 +1944,20 @@ do
 	UIS.InputChanged:Connect(function(i)
 		if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
 			local d = i.Position - dragStart
-			if d.Magnitude > 6 then moved = true end
+			-- на телефоне палец «дрожит» сильнее: иначе обычный тап
+			-- считался перетаскиванием и меню не открывалось
+			local limit = i.UserInputType == Enum.UserInputType.Touch and 14 or 6
+			if d.Magnitude > limit then
+				moved = true
+				suppressTap = os.clock() + 0.5
+			end
 			if moved then
 				local a = gui.AbsoluteSize
-				local nx = math.clamp(startPos.X.Offset + d.X, -a.X / 2 + islandW / 2, a.X / 2 - islandW / 2)
-				local ny = math.clamp(startPos.Y.Offset + d.Y, 0, a.Y - 40)
+				local minX = -a.X / 2 + islandW / 2
+				local maxX = a.X / 2 - islandW / 2
+				if minX > maxX then minX, maxX = maxX, minX end
+				local nx = math.clamp(startPos.X.Offset + d.X, minX, maxX)
+				local ny = math.clamp(startPos.Y.Offset + d.Y, 0, math.max(0, a.Y - 40))
 				island.Position = UDim2.new(startPos.X.Scale, nx, startPos.Y.Scale, ny)
 			end
 		end
@@ -1426,9 +1965,26 @@ do
 	UIS.InputEnded:Connect(function(i)
 		if dragging and isPointer(i) then
 			dragging = false
-			if not moved then setMenu(not menuOpen) end
+			if not moved then islandToggle() end
 		end
 	end)
+	-- Activated срабатывает на телефоне даже там, где InputEnded теряется
+	islandBtn.Activated:Connect(function()
+		if os.clock() < suppressTap then return end
+		islandToggle()
+	end)
+end
+
+-- Запасная кнопка меню для телефона: если островок утащили/перекрыли,
+-- меню всё равно можно открыть.
+if UIS.TouchEnabled then
+	local fallback = new("TextButton", {Position = px(8, 52), Size = px(38, 38),
+		BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, Text = "☰",
+		TextColor3 = C.text, Font = Enum.Font.GothamBold, TextSize = 18,
+		AutoButtonColor = false, ZIndex = 30}, gui)
+	corner(fallback, 19)
+	stroke(fallback, 0.7)
+	onTap(fallback, function() setMenu(not menuOpen) end)
 end
 
 ------------------------------------------------------------
@@ -1443,6 +1999,7 @@ local function applyTheme()
 	end
 	for _, a in accentObjs do a[1][a[2]] = C.accent end
 	island.Visible = t.island
+	island.BackgroundTransparency = t.islandTr or THEME_DEFAULT.islandTr
 end
 
 ------------------------------------------------------------
@@ -1456,7 +2013,7 @@ local HOOK_CHAR
 ------------------------------------------------------------------
 local tryOn = {model = nil, conns = {}, parts = {}, decals = {}, tracks = {},
 	root = nil, realRoot = nil, offset = Vector3.zero, sync = nil,
-	hiddenConn = nil, cloneParts = nil, fpHidden = false}
+	hiddenConn = nil, cloneParts = nil, fpHidden = false, staging = false}
 
 local function tryOnDisconnect()
 	for _, c in tryOn.conns do pcall(function() c:Disconnect() end) end
@@ -1496,6 +2053,28 @@ local function tryOnHideReal(ch)
 	end)
 end
 
+local function tryOnSetModelVisibility(model, hidden)
+	if not model then return end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = hidden and 1 or 0
+		elseif d:IsA("Decal") or d:IsA("Texture") then
+			pcall(function() d.LocalTransparencyModifier = hidden and 1 or 0 end)
+		end
+	end
+end
+
+local function tryOnFirstPerson(ch)
+	local cam = workspace.CurrentCamera
+	if not cam or not ch then return false end
+	local head = ch:FindFirstChild("Head")
+	local hum = ch:FindFirstChildOfClass("Humanoid")
+	if not head or not hum then return false end
+	local subject = cam.CameraSubject
+	local follows = subject == hum or (subject and subject:IsDescendantOf(ch))
+	return follows and (cam.CFrame.Position - head.Position).Magnitude <= 1.65
+end
+
 local function tryOnStop()
 	tryOnDisconnect()
 	if tryOn.hiddenConn then pcall(function() tryOn.hiddenConn:Disconnect() end) tryOn.hiddenConn = nil end
@@ -1503,6 +2082,7 @@ local function tryOnStop()
 	tryOn.tracks = {}
 	if tryOn.model then pcall(function() tryOn.model:Destroy() end) end
 	tryOn.model, tryOn.root, tryOn.realRoot, tryOn.cloneParts = nil, nil, nil, nil
+	tryOn.staging, tryOn.fpHidden = false, false
 	tryOnRestoreReal()
 end
 
@@ -1530,6 +2110,92 @@ local function feetBottomY(model)
 		end
 	end
 	return found and lowest or nil
+end
+
+-- Аксессуары: если движок не приварил вещь к телу, крепим её сами.
+-- Нужно и для превью во ViewportFrame, и для надетого скина.
+local function findBodyAttachment(model, accessoryAttachment)
+	if not accessoryAttachment then return nil end
+	for _, d in model:GetDescendants() do
+		if d:IsA("Attachment") and d.Name == accessoryAttachment.Name and d.Parent:IsA("BasePart")
+			and not d:FindFirstAncestorOfClass("Accessory") then
+			return d.Parent, d
+		end
+	end
+	return nil
+end
+
+local function fixAccessories(model)
+	local fixed = 0
+	for _, acc in model:GetDescendants() do
+		if acc:IsA("Accessory") then
+			local handle = acc:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then
+				local welded = false
+				for _, w in acc:GetDescendants() do
+					if w:IsA("JointInstance") and (w.Part0 == handle or w.Part1 == handle) then
+						welded = true
+						break
+					end
+				end
+				if not welded then
+					local at = handle:FindFirstChildWhichIsA("Attachment")
+					local part, targetAt = findBodyAttachment(model, at)
+					if not part then
+						part = model:FindFirstChild("Head") or model:FindFirstChild("Torso")
+							or model:FindFirstChild("UpperTorso") or model:FindFirstChild("HumanoidRootPart")
+					end
+					if part then
+						if at and targetAt then
+							handle.CFrame = targetAt.WorldCFrame * at.CFrame:Inverse()
+						else
+							handle.CFrame = part.CFrame
+						end
+						local weld = Instance.new("Weld")
+						weld.Name = "AccessoryWeld"
+						weld.Part0 = handle
+						weld.Part1 = part
+						weld.C0 = handle.CFrame:ToObjectSpace(part.CFrame)
+						weld.C1 = CFrame.identity
+						weld.Parent = handle
+						fixed += 1
+					end
+				end
+			end
+		end
+	end
+	return fixed
+end
+
+local function placeAccessories(model)
+	for _, acc in model:GetDescendants() do
+		if acc:IsA("Accessory") then
+			local handle = acc:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then
+				local at = handle:FindFirstChildWhichIsA("Attachment")
+				local _, targetAt = findBodyAttachment(model, at)
+				if at and targetAt then
+					handle.CFrame = targetAt.WorldCFrame * at.CFrame:Inverse()
+				end
+			end
+		end
+	end
+end
+
+-- Клиентская сборка аватара: ClientOnly грузит аксессуары и одежду без
+-- проверки владения — иначе часть шапок и вещей молча выпадает.
+local function buildAvatarModel(desc, rig)
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc, rig, Enum.AssetTypeVerification.ClientOnly)
+	end)
+	if not ok or not model then
+		ok, model = pcall(Players.CreateHumanoidModelFromDescription, Players, desc, rig)
+	end
+	if not ok or not model then return nil end
+	for _, d in model:GetDescendants() do
+		if d:IsA("Script") or d:IsA("LocalScript") then d:Destroy() end
+	end
+	return model
 end
 
 local function tryOnPrepare(model)
@@ -1578,6 +2244,11 @@ local function tryOnMirrorAnim(ch, model)
 	end
 	if not realAnimator or not cloneAnimator then return end
 
+	-- всё, что клон успел проиграть сам, гасим: дальше ведём только треки игрока
+	for _, t in cloneAnimator:GetPlayingAnimationTracks() do
+		pcall(function() t:Stop(0) end)
+	end
+
 	-- копируем id анимаций в Animate клона и глушим его
 	local realAnimate = ch:FindFirstChild("Animate")
 	local cloneAnimate = model:FindFirstChild("Animate")
@@ -1601,6 +2272,7 @@ local function tryOnMirrorAnim(ch, model)
 	local loaded = {}
 	local function mirror(track)
 		if tryOn.tracks[track] then return end
+		if not track.IsPlaying then return end
 		local src = track.Animation
 		local id = src and src.AnimationId
 		if not id or id == "" then return end
@@ -1612,7 +2284,12 @@ local function tryOnMirrorAnim(ch, model)
 			ct.Priority = track.Priority
 			ct.Looped = track.Looped
 		end)
-		pcall(function() ct:Play(0.1, math.max(track.WeightTarget, 0.001), track.Speed) end)
+		pcall(function()
+			ct:Play(0.1, math.max(track.WeightTarget, 0.001), track.Speed)
+			-- без этого кастомные анимации начинались с нуля и «терялись»
+			ct.TimePosition = track.TimePosition
+			if track.Speed == 0 then ct:AdjustSpeed(0) end
+		end)
 		tryOn.tracks[track] = ct
 		tryOn.conns[#tryOn.conns + 1] = track.Stopped:Connect(function()
 			local active = tryOn.tracks[track]
@@ -1624,6 +2301,10 @@ local function tryOnMirrorAnim(ch, model)
 	tryOn.conns[#tryOn.conns + 1] = realAnimator.AnimationPlayed:Connect(mirror)
 
 	tryOn.sync = function()
+		-- добираем треки, которые не попали в AnimationPlayed
+		for _, t in realAnimator:GetPlayingAnimationTracks() do
+			if t.IsPlaying and not tryOn.tracks[t] then mirror(t) end
+		end
 		for playerTrack, cloneTrack in tryOn.tracks do
 			if not playerTrack.IsPlaying then
 				tryOn.tracks[playerTrack] = nil
@@ -1638,7 +2319,7 @@ local function tryOnMirrorAnim(ch, model)
 					end
 					local len = playerTrack.Length
 					local drift = math.abs(cloneTrack.TimePosition - playerTrack.TimePosition)
-					if len > 0 and drift > 0.12 and drift < len - 0.12 then
+					if len > 0 and drift > 0.05 and drift < len - 0.05 then
 						cloneTrack.TimePosition = playerTrack.TimePosition
 					end
 				end)
@@ -1647,32 +2328,28 @@ local function tryOnMirrorAnim(ch, model)
 	end
 end
 
-local function tryOnBuild(desc)
+local function tryOnBuild(desc, sourceModel)
 	tryOnStop()
 	local ch = player.Character
 	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
 	if not ch or not hum then return false, "Персонаж не найден" end
 
-	local okB, model = pcall(Players.CreateHumanoidModelFromDescription, Players, desc, hum.RigType)
-	if not okB or not model then return false, "Не удалось собрать модель" end
-	for _, d in model:GetDescendants() do
-		if d:IsA("Script") or d:IsA("LocalScript") then d:Destroy() end
+	local model = sourceModel
+	if model then
+		-- модель уже собрана в превью: забираем её из WorldModel как есть
+		model.Parent = nil
+	else
+		model = buildAvatarModel(desc, hum.RigType)
+		if not model then return false, "Не удалось собрать модель" end
 	end
+	fixAccessories(model)
+	placeAccessories(model)
 	model.Name = "KOI_LocalTryOn"
 
 	local realRoot = ch:FindFirstChild("HumanoidRootPart") or ch.PrimaryPart
 	if not realRoot then model:Destroy() return false, "Нет HumanoidRootPart" end
 	local cloneRoot = tryOnPrepare(model)
 	if not cloneRoot then model:Destroy() return false, "Нет корня модели" end
-
-	cloneRoot.CFrame = realRoot.CFrame
-	model.Parent = workspace
-	cloneRoot.CFrame = realRoot.CFrame
-
-	-- выравнивание по полу (как в novoline)
-	local chFeet, clFeet = feetBottomY(ch), feetBottomY(model)
-	tryOn.offset = (chFeet and clFeet) and Vector3.new(0, chFeet - clFeet, 0) or Vector3.zero
-	cloneRoot.CFrame = realRoot.CFrame + tryOn.offset
 
 	tryOn.model = model
 	tryOn.root = cloneRoot
@@ -1681,6 +2358,58 @@ local function tryOnBuild(desc)
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then tryOn.cloneParts[#tryOn.cloneParts + 1] = d end
 	end
+
+	-- Как в novoline: каждый кадр перед физикой проверяем, что у клона
+	-- ничего не включило коллизию — иначе он начинает толкать игрока.
+	tryOn.conns[#tryOn.conns + 1] = RS.PreSimulation:Connect(function()
+		for i = 1, #tryOn.cloneParts do
+			local p = tryOn.cloneParts[i]
+			if p.Parent then
+				if p.CanCollide then p.CanCollide = false end
+				if p.CanTouch then p.CanTouch = false end
+			end
+		end
+	end)
+
+	-- Поздние части (аксессуары, меши) тоже не должны стать коллизионными:
+	-- иначе они начинают пихать настоящего персонажа вперёд-назад.
+	tryOn.conns[#tryOn.conns + 1] = model.DescendantAdded:Connect(function(d)
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			d.Massless = true
+			d.LocalTransparencyModifier = (tryOn.staging or tryOn.fpHidden) and 1 or 0
+			tryOn.cloneParts[#tryOn.cloneParts + 1] = d
+		elseif d:IsA("Accessory") then
+			task.defer(function()
+				if model.Parent then
+					fixAccessories(model)
+					placeAccessories(model)
+				end
+			end)
+		end
+	end)
+
+	-- Как в novoline: сначала отводим клона высоко вверх, даём Humanoid'у
+	-- один Heartbeat «успокоиться», и только потом опускаем на игрока.
+	-- Иначе свежая модель в первом кадре может пихнуть настоящего персонажа.
+	tryOn.staging = true
+	model.Parent = workspace
+	cloneRoot.CFrame = realRoot.CFrame + Vector3.new(0, 100, 0)
+	tryOnSetModelVisibility(model, true)
+	RS.Heartbeat:Wait()
+	if tryOn.model ~= model or not model.Parent then
+		tryOn.staging = false
+		return false, "Скин отменён"
+	end
+
+	-- выравнивание по полу (как в novoline)
+	local chFeet, clFeet = feetBottomY(ch), feetBottomY(model)
+	tryOn.offset = (chFeet and clFeet) and Vector3.new(0, chFeet - clFeet, 0) or Vector3.zero
+	cloneRoot.CFrame = realRoot.CFrame + tryOn.offset
+	tryOn.staging = false
+	tryOnSetModelVisibility(model, false)
 
 	-- после первого кадра суставы встают на место — довыравниваем по полу
 	task.defer(function()
@@ -1707,7 +2436,7 @@ local function tryOnBuild(desc)
 		if m:IsA("Motor6D") and m.Part1 then
 			local twin = byKey[m.Name .. "|" .. m.Part1.Name]
 			if twin then
-				joints[#joints + 1] = {m, twin, m.C0}
+				joints[#joints + 1] = {m, twin, m.C0, twin.C0}
 			end
 		end
 	end
@@ -1715,11 +2444,14 @@ local function tryOnBuild(desc)
 		tryOn.conns[#tryOn.conns + 1] = RS.PreSimulation:Connect(function()
 			for i = 1, #joints do
 				local s = joints[i]
-				local src, dst, c0 = s[1], s[2], s[3]
+				local src, dst, c0, cloneC0 = s[1], s[2], s[3], s[4]
 				local p0, p1 = src.Part0, src.Part1
 				if p0 and p1 and dst.Parent then
 					pcall(function()
 						dst.Transform = (p0.CFrame * c0):Inverse() * (p1.CFrame * src.C1)
+						-- как в novoline: возвращаем исходный C0 клона,
+						-- если игра/анимация его переписала
+						if cloneC0 and dst.C0 ~= cloneC0 then dst.C0 = cloneC0 end
 					end)
 				end
 			end
@@ -1736,17 +2468,34 @@ local function tryOnBuild(desc)
 		end
 		if not tryOn.root or not tryOn.root.Parent then return end
 		local c = player.Character
+		local humNow = c and c:FindFirstChildOfClass("Humanoid")
+		if not humNow or humNow.Health <= 0 then
+			-- умерли: клон убираем сразу, иначе он висит поверх родного скина
+			tryOnStop()
+			return
+		end
 		local rr = c and (c:FindFirstChild("HumanoidRootPart") or c.PrimaryPart)
 		if rr then tryOn.root.CFrame = rr.CFrame + tryOn.offset end
 		if tryOn.sync then tryOn.sync() end
-		-- прячем клон в первом лице, чтобы не заслонял камеру
-		local cam = workspace.CurrentCamera
-		local hide = cam and (cam.CFrame.Position - tryOn.root.Position).Magnitude < 1.2
+		-- реальный персонаж всегда спрятан: камера и сторонние скрипты любят
+		-- сбрасывать LocalTransparencyModifier, из-за этого скин «наслаивался»
+		for part in tryOn.parts do
+			if part.Parent and part.LocalTransparencyModifier ~= 1 then
+				part.LocalTransparencyModifier = 1
+			end
+		end
+		for decal in tryOn.decals do
+			if decal.Parent and decal.Transparency ~= 1 then
+				decal.Transparency = 1
+			end
+		end
+		-- прячем клон в первом лице (порог считаем от головы, как в novoline)
+		local hide = tryOnFirstPerson(c)
 		if hide ~= tryOn.fpHidden then
 			tryOn.fpHidden = hide
-			for _, p in tryOn.cloneParts do
-				pcall(function() p.LocalTransparencyModifier = hide and 1 or 0 end)
-			end
+			tryOnSetModelVisibility(m, hide)
+		elseif hide then
+			tryOnSetModelVisibility(m, true)
 		end
 	end)
 	return true, "Скин надет"
@@ -1755,7 +2504,8 @@ end
 local function wearSkin(desc, model)
 	-- КАК В NOVOLINE: локальный клон скин-модели + зеркало анимаций и суставов.
 	-- Реальный персонаж скрыт, но управление/анимации остаются родными.
-	local okT, tRes, tMsg = pcall(tryOnBuild, desc)
+	-- Если модель уже собрана в превью — надеваем именно её (что видно, то и надето).
+	local okT, tRes, tMsg = pcall(tryOnBuild, desc, model)
 	if okT and tRes then
 		if type(HOOK_AVATAR) == "function" then task.delay(0.4, HOOK_AVATAR) end
 		return true, tMsg
@@ -1766,18 +2516,90 @@ end
 ------------------------------------------------------------
 -- ГЛАВНАЯ
 ------------------------------------------------------------
+local profUI = {}
+local applyCosmetics
+
+-- Вынесено в функцию: иначе основной чанк упирается в лимит 200 локальных
+-- регистров Luau и скрипт вообще не запускается (меню не появляется).
+local function buildHomePage()
 do
 	local prof = card(pHome, 0, 0, 205, 380)
-	local av = new("ImageLabel", {Position = px(52, 16), Size = px(100, 100), BackgroundColor3 = C.panel2}, prof)
+	local banner = new("Frame", {Position = px(0, 0), Size = px(205, 120), BackgroundColor3 = Color3.fromRGB(40, 40, 54),
+		BackgroundTransparency = 0.6, ZIndex = 0}, prof)
+	corner(banner, 24)
+	local bannerGrad = new("UIGradient", {Rotation = 90,
+		Color = ColorSequence.new(Color3.fromRGB(40, 40, 54), Color3.fromRGB(14, 14, 20))}, banner)
+	local bannerDecor = new("Frame", {Position = px(0, 0), Size = px(205, 120), BackgroundTransparency = 1, ZIndex = 1}, prof)
+	local av = new("ImageLabel", {Position = px(52, 16), Size = px(100, 100), BackgroundColor3 = C.panel2, ZIndex = 2}, prof)
 	corner(av, 50)
+	local ring = new("Frame", {Position = px(45, 9), Size = px(114, 114), BackgroundTransparency = 1, ZIndex = 3}, prof)
+	corner(ring, 57)
+	local ringStroke = new("UIStroke", {Color = Color3.fromRGB(160, 130, 255), Thickness = 3, Transparency = 0.05}, ring)
+	local ringGrad = new("UIGradient", {Color = ColorSequence.new(Color3.fromRGB(160, 130, 255),
+		Color3.fromRGB(85, 55, 210))}, ringStroke)
+	local ring2 = new("Frame", {Position = px(43, 7), Size = px(118, 118), BackgroundTransparency = 1, ZIndex = 2}, prof)
+	corner(ring2, 59)
+	local ring2Stroke = new("UIStroke", {Color = Color3.fromRGB(160, 130, 255), Thickness = 1.5, Transparency = 1}, ring2)
+	local ring2Grad = new("UIGradient", {Color = ColorSequence.new(Color3.fromRGB(160, 130, 255),
+		Color3.fromRGB(85, 55, 210))}, ring2Stroke)
+	local ring3 = new("Frame", {Position = px(41, 5), Size = px(122, 122), BackgroundTransparency = 1, ZIndex = 1}, prof)
+	corner(ring3, 61)
+	local ring3Stroke = new("UIStroke", {Color = Color3.fromRGB(255, 255, 255), Thickness = 1, Transparency = 1}, ring3)
+	local ring3Grad = new("UIGradient", {Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(1, 1, 1))}, ring3Stroke)
+	local frameDecor = new("Frame", {Position = px(27, -9), Size = px(150, 150), BackgroundTransparency = 1, ZIndex = 4}, prof)
+	local lvlBadge = new("Frame", {Position = px(124, 86), Size = px(32, 32), BackgroundColor3 = C.accent, ZIndex = 5}, prof)
+	corner(lvlBadge, 16)
+	new("UIGradient", {Rotation = 90, Color = ColorSequence.new(C.accent, Color3.fromRGB(255, 120, 120))}, lvlBadge)
+	local lvlBadgeT = label(lvlBadge, "1", 0, 0, 32, 32, 14, C.text, true, Enum.TextXAlignment.Center)
+	profUI.banner = banner
+	profUI.bannerGrad = bannerGrad
+	profUI.bannerDecor = bannerDecor
+	profUI.ring = ring
+	profUI.ringStroke = ringStroke
+	profUI.ringGrad = ringGrad
+	profUI.ring2Stroke = ring2Stroke
+	profUI.ring2Grad = ring2Grad
+	profUI.ring3Stroke = ring3Stroke
+	profUI.ring3Grad = ring3Grad
+	profUI.frameDecor = frameDecor
+	profUI.lvlBadge = lvlBadgeT
 	task.spawn(function()
 		local ok, img = pcall(Players.GetUserThumbnailAsync, Players, player.UserId,
 			Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
 		if ok then av.Image = img end
 	end)
+	local nameShadow = label(prof, "", 2, 126, 205, 26, 19, Color3.new(0, 0, 0), true, Enum.TextXAlignment.Center)
+	nameShadow.ZIndex = 0
+	nameShadow.TextTransparency = 0.45
+	local nameGlitchL = label(prof, "", -2, 124, 205, 26, 19, Color3.fromRGB(255, 60, 90), true, Enum.TextXAlignment.Center)
+	nameGlitchL.ZIndex = 0
+	nameGlitchL.TextTransparency = 0.55
+	local nameGlitchR = label(prof, "", 2, 124, 205, 26, 19, Color3.fromRGB(60, 220, 255), true, Enum.TextXAlignment.Center)
+	nameGlitchR.ZIndex = 0
+	nameGlitchR.TextTransparency = 0.55
 	local nameL = label(prof, "", 0, 124, 205, 26, 19, C.text, true, Enum.TextXAlignment.Center)
+	nameL.ZIndex = 2
+	local nameStroke = new("UIStroke", {Color = Color3.fromRGB(8, 8, 12), Thickness = 1.5, Transparency = 1}, nameL)
+	local nameGrad = new("UIGradient", {Enabled = false,
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(1, 1, 1))}, nameL)
+	profUI.nameL = nameL
+	profUI.nameStroke = nameStroke
+	profUI.nameGrad = nameGrad
+	profUI.nameShadow = nameShadow
+	profUI.nameGlitchL = nameGlitchL
+	profUI.nameGlitchR = nameGlitchR
 	label(prof, "@" .. player.Name, 0, 150, 205, 18, 12, C.sub, false, Enum.TextXAlignment.Center)
-	local titleP = label(prof, "", 0, 174, 205, 20, 13, C.text, true, Enum.TextXAlignment.Center)
+	local titleBadge = new("Frame", {Position = px(22, 168), Size = px(161, 26), BackgroundColor3 = C.card,
+		BackgroundTransparency = 0.15, ZIndex = 2}, prof)
+	corner(titleBadge, 13)
+	local titleStroke = new("UIStroke", {Color = C.line, Transparency = 0.5, Thickness = 1.5}, titleBadge)
+	local titleGrad = new("UIGradient", {Rotation = 90, Color = ColorSequence.new(C.card, C.card)}, titleBadge)
+	local titleP = label(titleBadge, "", 0, 0, 161, 26, 12, C.text, true, Enum.TextXAlignment.Center)
+	titleP.ZIndex = 3
+	profUI.titleBadge = titleBadge
+	profUI.titleStroke = titleStroke
+	profUI.titleGrad = titleGrad
+	profUI.titleP = titleP
 	local lvlBtn = button(prof, "", 22, 206, 161, 34, function() lvlFrame.Visible = true end, ACCENT0)
 	local _, setXp = bar(prof, 22, 252, 161, 8)
 	local xpL = label(prof, "", 0, 266, 205, 18, 12, C.sub, false, Enum.TextXAlignment.Center)
@@ -1836,6 +2658,12 @@ do
 		camV.CFrame = CFrame.lookAt(eye, avatarCenter)
 	end)
 	local avName = label(show, "", 255, 196, 206, 22, 17, C.text, true, Enum.TextXAlignment.Right)
+	local avNameGrad = new("UIGradient", {Enabled = false,
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.new(1, 1, 1))}, avName)
+	local avNameStroke = new("UIStroke", {Color = Color3.fromRGB(8, 8, 12), Thickness = 1.2, Transparency = 1}, avName)
+	profUI.avName = avName
+	profUI.avNameGrad = avNameGrad
+	profUI.avNameStroke = avNameStroke
 	local avSub = label(show, "", 255, 218, 206, 16, 11, C.sub, false, Enum.TextXAlignment.Right)
 	local statusL = label(show, "", 14, 196, 235, 38, 12, C.sub)
 	statusL.TextWrapped = true
@@ -1902,7 +2730,8 @@ do
 	z(lb)
 	z(button(lvlFrame, "Закрыть", 990, 16, 100, 34, function() lvlFrame.Visible = false end))
 	local list = new("ScrollingFrame", {Position = px(28, 108), Size = px(1064, 258), BackgroundTransparency = 1, ZIndex = 6,
-		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = px(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y}, lvlFrame)
+		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = px(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Active = true}, lvlFrame)
 	new("UIListLayout", {Padding = UDim.new(0, 6)}, list)
 	local rows, keys = {}, {}
 	for l in REWARDS do table.insert(keys, l) end
@@ -1915,9 +2744,6 @@ do
 
 	onRefresh(function()
 		nameL.Text = player.DisplayName
-		nameL.TextColor3 = S.color
-		titleP.Text = "Титул: " .. S.title
-		titleP.TextColor3 = S.color
 		lvlBtn.Text = "Уровень " .. S.level .. "  ›"
 		lvlPillBtn.Text = "Ур. " .. S.level .. "  ›"
 		setXp(S.xp / need(S.level))
@@ -1928,8 +2754,8 @@ do
 		mSub.Text = cur > 0 and ("ID " .. playlist[cur].id) or "Добавь трек во вкладке «Музыка»"
 		mBtn.Text = sound.IsPlaying and "Pause" or "Play"
 		avName.Text = player.DisplayName
-		avName.TextColor3 = S.color
 		avSub.Text = "Ур. " .. S.level .. "  ·  " .. S.title
+		if applyCosmetics then pcall(applyCosmetics) end
 		if os.clock() - lastAvBuild > 1.2 then
 			lastAvBuild = os.clock()
 			task.spawn(buildAvatar)
@@ -1975,7 +2801,247 @@ do
 		end
 	end)
 end
+end
+buildHomePage()
 onTap(lvlPillBtn, function() showPage(1) lvlFrame.Visible = true end)
+
+-- применение выбранной косметики к профилю и витрине
+applyCosmetics = function()
+	if not profUI.nameL then return end
+	local frame = COSM_BY["frame:" .. tostring(S.cosmetics.frame)] or FRAMES[1]
+	local style = COSM_BY["style:" .. tostring(S.cosmetics.style)] or STYLES[1]
+	local bg = COSM_BY["bg:" .. tostring(S.cosmetics.bg)] or BANNERS[1]
+	local title = COSM_BY["title:" .. tostring(S.cosmetics.title)] or TITLES[1]
+
+	local function clearDecor(parent)
+		for _, c in parent:GetChildren() do c:Destroy() end
+	end
+	local function decoText(parent, text, x, y, size, rot, color, font)
+		new("TextLabel", {BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = px(x, y), Size = px(size, size), Text = text, TextSize = size,
+			TextColor3 = color or C.text, Font = font or Enum.Font.GothamBold,
+			Rotation = rot or 0, ZIndex = (parent == profUI.bannerDecor) and 1 or 6}, parent)
+	end
+	local function decoBar(parent, x, y, w, h, rot, color, tr)
+		new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = px(x, y), Size = px(w, h),
+			BackgroundColor3 = color or C.text, BackgroundTransparency = tr or 0,
+			Rotation = rot or 0, ZIndex = (parent == profUI.bannerDecor) and 1 or 6}, parent)
+	end
+	local function decoCircle(parent, x, y, d, color, tr)
+		local f = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = px(x, y),
+			Size = px(d, d), BackgroundColor3 = color or C.text,
+			BackgroundTransparency = tr or 0.4, ZIndex = (parent == profUI.bannerDecor) and 1 or 6}, parent)
+		corner(f, d / 2)
+	end
+	local function ringText(text, count, radius, size, color, font)
+		for i = 1, count do
+			local a = i / count * math.pi * 2
+			decoText(profUI.frameDecor, text, 75 + math.cos(a) * radius, 75 + math.sin(a) * radius,
+				size, i * 17, color, font)
+		end
+	end
+	local function bannerText(text, x, y, size, rot, color)
+		decoText(profUI.bannerDecor, text, x, y, size, rot, color)
+	end
+	local function bannerBar(x, y, w, h, rot, color, tr)
+		decoBar(profUI.bannerDecor, x, y, w, h, rot, color, tr)
+	end
+	local function bannerCircle(x, y, d, color, tr)
+		decoCircle(profUI.bannerDecor, x, y, d, color, tr)
+	end
+
+	-- РАМКА
+	if profUI.appliedFrame ~= frame.name then
+	local thick = frame.thick or 3
+	profUI.ringStroke.Thickness = thick
+	profUI.ringStroke.Color = frame.c1 or Color3.new(1, 1, 1)
+	profUI.ringGrad.Color = frame.rainbow and rainbowSequence()
+		or ColorSequence.new(frame.c1 or Color3.new(1, 1, 1), frame.c2 or frame.c1 or Color3.new(1, 1, 1))
+	profUI.ring2Stroke.Thickness = thick + 1
+	profUI.ring2Stroke.Color = frame.c2 or Color3.new(1, 1, 1)
+	profUI.ring2Grad.Color = frame.rainbow and rainbowSequence()
+		or ColorSequence.new(frame.c2 or Color3.new(1, 1, 1), frame.c1 or Color3.new(1, 1, 1))
+	profUI.ring3Stroke.Color = Color3.fromRGB(60, 220, 255)
+	profUI.ring3Grad.Color = ColorSequence.new(Color3.fromRGB(255, 60, 90), Color3.fromRGB(60, 220, 255))
+	local d = frame.decor or "none"
+	profUI.ring2Stroke.Transparency = (d == "cyber" or d == "royal" or d == "crown" or d == "double") and 0.3 or 1
+	profUI.ring3Stroke.Transparency = frame.glitch and 0.4 or 1
+	clearDecor(profUI.frameDecor)
+	if d == "petals" then
+		ringText("🌸", 8, 64, 15, frame.c1)
+	elseif d == "hearts" then
+		ringText("♥", 8, 64, 16, frame.c1)
+	elseif d == "stars" then
+		ringText("✦", 10, 65, 13, frame.c1)
+		ringText("★", 4, 50, 9, frame.c2)
+	elseif d == "sparkles" then
+		ringText("✧", 10, 66, 13, frame.c1)
+		ringText("✦", 5, 50, 9, frame.c2)
+	elseif d == "snow" then
+		ringText("❄", 8, 64, 14, frame.c1)
+	elseif d == "dots" then
+		ringText("•", 12, 65, 11, frame.c1)
+	elseif d == "diamonds" then
+		ringText("◆", 8, 64, 12, frame.c1)
+	elseif d == "notes" then
+		ringText("♪", 7, 64, 14, frame.c1)
+	elseif d == "butterfly" then
+		ringText("🦋", 4, 64, 16, frame.c1)
+	elseif d == "flames" then
+		for i = 1, 4 do
+			local a = math.rad(45 + i * 70)
+			decoText(profUI.frameDecor, "🔥", 75 + math.cos(a) * 62, 75 + math.sin(a) * 62, 17, 0)
+		end
+	elseif d == "ears" then
+		decoText(profUI.frameDecor, "▲", 56, 14, 18, -25, frame.c1)
+		decoText(profUI.frameDecor, "▲", 94, 14, 18, 25, frame.c1)
+	elseif d == "crown" or d == "royal" then
+		decoText(profUI.frameDecor, "👑", 75, 10, 20, 0, frame.c1)
+		ringText("◆", 6, 62, 9, frame.c2)
+	elseif d == "ribbon" then
+		decoText(profUI.frameDecor, "🎀", 75, 126, 18, 0, frame.c1)
+	elseif d == "moon" then
+		decoText(profUI.frameDecor, "🌙", 112, 24, 18, 15, frame.c1)
+		ringText("✦", 5, 60, 9, frame.c2)
+	elseif d == "vines" then
+		decoText(profUI.frameDecor, "🌿", 40, 118, 18, -30, frame.c1)
+		decoText(profUI.frameDecor, "🌿", 110, 118, 18, 30, frame.c1)
+	elseif d == "glass" then
+		local f = new("Frame", {AnchorPoint = Vector2.new(0.5, 0.5), Position = px(75, 75),
+			Size = px(126, 126), BackgroundColor3 = frame.c1,
+			BackgroundTransparency = 0.86, ZIndex = 5}, profUI.frameDecor)
+		corner(f, 63)
+	elseif d == "brackets" or d == "cyber" then
+		for _, p in {{22, 22, 0}, {128, 22, 90}, {22, 128, 270}, {128, 128, 180}} do
+			decoBar(profUI.frameDecor, p[1], p[2], 26, 4, p[3], frame.c1, 0.08)
+			decoBar(profUI.frameDecor, p[1], p[2], 4, 26, p[3], frame.c1, 0.08)
+		end
+		if d == "cyber" then ringText("◇", 4, 62, 10, frame.c2) end
+	elseif d == "glitch" then
+		for i = 1, 6 do
+			local a = i / 6 * math.pi * 2
+			decoBar(profUI.frameDecor, 75 + math.cos(a) * 62, 75 + math.sin(a) * 62,
+				10, 3, i * 60, (i % 2 == 0) and Color3.fromRGB(255, 60, 90) or Color3.fromRGB(60, 220, 255), 0.2)
+		end
+	elseif d == "confetti" then
+		for i = 1, 14 do
+			local a = i / 14 * math.pi * 2
+			decoBar(profUI.frameDecor, 75 + math.cos(a) * 64, 75 + math.sin(a) * 64,
+				8, 3, i * 27, (i % 2 == 0) and frame.c1 or frame.c2, 0.15)
+		end
+	elseif d == "lace" then
+		ringText("·", 18, 64, 10, frame.c1)
+	elseif d == "orbit" then
+		ringText("●", 3, 60, 8, frame.c1)
+		ringText("○", 3, 66, 8, frame.c2)
+	end
+
+		profUI.appliedFrame = frame.name
+	end
+
+	-- ФОН
+	if profUI.appliedBg ~= bg.name then
+	profUI.banner.BackgroundColor3 = bg.c1 or Color3.fromRGB(40, 40, 54)
+	profUI.bannerGrad.Color = bg.rainbow and rainbowSequence()
+		or ColorSequence.new(bg.c1 or Color3.new(0, 0, 0), bg.c2 or bg.c1 or Color3.new(0, 0, 0))
+	clearDecor(profUI.bannerDecor)
+	local bd = bg.decor or "minimal"
+	if bd == "petals" then
+		for i = 1, 5 do bannerText("🌸", 20 + i * 36, 20 + ((i * 37) % 70), 14, i * 20, Color3.fromRGB(255, 210, 230)) end
+	elseif bd == "stars" then
+		for i = 1, 8 do bannerText("✦", 10 + i * 24, 15 + ((i * 29) % 85), 10, i * 30, Color3.fromRGB(230, 220, 255)) end
+	elseif bd == "hearts" then
+		for i = 1, 5 do bannerText("♥", 30 + i * 34, 25 + ((i * 31) % 60), 12, 0, Color3.fromRGB(255, 140, 180)) end
+	elseif bd == "clouds" then
+		for i = 1, 3 do bannerText("☁️", 30 + i * 55, 20 + ((i * 33) % 40), 24, 0, Color3.fromRGB(210, 225, 245)) end
+	elseif bd == "flames" then
+		for i = 1, 4 do bannerText("🔥", 25 + i * 45, 95, 18, i * 10) end
+	elseif bd == "snow" then
+		for i = 1, 7 do bannerText("❄", 15 + i * 26, 15 + ((i * 23) % 80), 12, i * 30, Color3.fromRGB(220, 245, 255)) end
+	elseif bd == "notes" then
+		for i = 1, 5 do bannerText("♪", 20 + i * 36, 20 + ((i * 41) % 70), 14, i * 15, Color3.fromRGB(220, 190, 255)) end
+	elseif bd == "butterflies" then
+		for i = 1, 4 do bannerText("🦋", 30 + i * 45, 30 + ((i * 37) % 50), 16, 0) end
+	elseif bd == "bokeh" then
+		for i = 1, 6 do bannerCircle(30 + i * 28, 25 + ((i * 31) % 70), 18 + i * 4, bg.c1, 0.55) end
+	elseif bd == "confetti" then
+		for i = 1, 12 do bannerBar(20 + i * 15, 15 + ((i * 27) % 85), 8, 3, i * 37, (i % 2 == 0) and bg.c1 or bg.c2, 0.2) end
+	elseif bd == "waves" then
+		for i = 1, 3 do bannerText("〜", 100, 55 + i * 18, 22, 0, Color3.fromRGB(255, 220, 180)) end
+	elseif bd == "ocean" then
+		for i = 1, 6 do bannerCircle(20 + i * 30, 30 + ((i * 29) % 65), 8 + i * 2, Color3.fromRGB(150, 220, 255), 0.4) end
+		for i = 1, 2 do bannerText("〜", 100, 55 + i * 20, 22, 0, Color3.fromRGB(150, 220, 255)) end
+	elseif bd == "night" then
+		for i = 1, 7 do bannerText("✦", 15 + i * 27, 15 + ((i * 19) % 75), 9, 0, Color3.fromRGB(220, 230, 255)) end
+		bannerText("🌙", 165, 20, 20, 0)
+	elseif bd == "aurora" then
+		for i = 1, 3 do bannerBar(60 + i * 35, 50 + i * 15, 150, 10, -20 + i * 20, Color3.fromRGB(120, 255, 210), 0.55) end
+	elseif bd == "cyber" then
+		for i = 0, 5 do bannerBar(102, 15 + i * 18, 190, 2, 0, bg.c1, 0.6) end
+		for i = 0, 6 do bannerBar(10 + i * 30, 60, 2, 100, 0, bg.c1, 0.6) end
+		bannerText("◢", 180, 95, 14, 0, bg.c1)
+	elseif bd == "royal" then
+		for i = 1, 5 do bannerText("◆", 25 + i * 36, 25 + ((i * 31) % 60), 10, 0, Color3.fromRGB(255, 220, 130)) end
+		bannerText("👑", 102, 18, 20, 0)
+	end
+
+		profUI.appliedBg = bg.name
+	end
+
+	-- НИК
+	local display = player.DisplayName
+	if style.upper then display = string.upper(display) end
+	if style.spaced then display = string.gsub(display, "(.)", "%1 ") end
+	display = (style.prefix or "") .. display .. (style.suffix or "")
+	local font = style.font or Enum.Font.GothamBold
+	local nameColor = S.nickColor or style.color or S.color or Color3.new(1, 1, 1)
+	local hasGrad = style.rainbow == true or style.c1 ~= nil
+	profUI.nameL.Text = display
+	profUI.nameL.Font = font
+	profUI.nameL.TextColor3 = hasGrad and Color3.new(1, 1, 1) or nameColor
+	profUI.nameGrad.Enabled = hasGrad
+	if hasGrad then
+		profUI.nameGrad.Color = style.rainbow and rainbowSequence()
+			or ColorSequence.new(style.c1, style.c2 or style.c1)
+	end
+	profUI.nameStroke.Transparency = style.outline and 0.1 or 1
+	profUI.nameStroke.Color = style.outlineColor or Color3.fromRGB(0, 0, 0)
+	profUI.nameStroke.Thickness = style.outlineThickness or 1.5
+	profUI.nameShadow.Visible = style.shadow == true
+	profUI.nameShadow.Text = display
+	profUI.nameShadow.Font = font
+	local glitch = style.glitch == true
+	profUI.nameGlitchL.Visible = glitch
+	profUI.nameGlitchR.Visible = glitch
+	if glitch then
+		profUI.nameGlitchL.Text = display
+		profUI.nameGlitchR.Text = display
+		profUI.nameGlitchL.Font = font
+		profUI.nameGlitchR.Font = font
+	end
+	profUI.avName.Text = display
+	profUI.avName.Font = font
+	profUI.avName.TextColor3 = hasGrad and Color3.new(1, 1, 1) or nameColor
+	profUI.avNameGrad.Enabled = hasGrad
+	if hasGrad then profUI.avNameGrad.Color = profUI.nameGrad.Color end
+	profUI.avNameStroke.Transparency = style.outline and 0.15 or 1
+	profUI.avNameStroke.Color = style.outlineColor or Color3.fromRGB(0, 0, 0)
+	profUI.avNameStroke.Thickness = style.outlineThickness or 1.2
+
+	-- ТИТУЛ
+	local titleText = (title.icon and (title.icon .. " ") or "") .. (title.upper and string.upper(title.name) or title.name)
+	profUI.titleP.Text = titleText
+	profUI.titleP.TextColor3 = title.color or C.text
+	profUI.titleP.Font = title.font or Enum.Font.GothamBold
+	profUI.titleBadge.BackgroundColor3 = title.bg1 or C.card
+	profUI.titleGrad.Color = title.rainbow and rainbowSequence()
+		or ColorSequence.new(title.bg1 or C.card, title.bg2 or title.bg1 or C.card)
+	profUI.titleStroke.Color = title.color or C.line
+	profUI.titleStroke.Transparency = title.glow and 0.1 or 0.45
+	if profUI.lvlBadge then profUI.lvlBadge.Text = tostring(S.level) end
+end
+pcall(applyCosmetics)
+
 
 ------------------------------------------------------------
 -- ПРЫЖКИ
@@ -1992,7 +3058,7 @@ do
 		btn = button(c, "", 322, 34, 94, 26, function()
 			if unlocked["jump:" .. def.name] then
 				S.jumpFx.selected = def.name
-				updateAura()
+				pcall(updateAura)
 				refreshAll()
 			end
 		end)
@@ -2023,9 +3089,9 @@ do
 	local right = card(pJump, RX, 0, 430, 380)
 	label(right, "Управление", 20, 14, 300, 24, 16, C.text, true)
 	label(right, "Эффект прыжка", 20, 60, 250, 24, 14)
-	toggle(right, 364, 60, function() return S.jumpFx.on end, function(v) S.jumpFx.on = v updateAura() end)
+	toggle(right, 364, 60, function() return S.jumpFx.on end, function(v) S.jumpFx.on = v pcall(updateAura) end)
 	label(right, "Аура", 20, 100, 250, 24, 14)
-	toggle(right, 364, 100, function() return S.settings.auras end, function(v) S.settings.auras = v updateAura() end)
+	toggle(right, 364, 100, function() return S.settings.auras end, function(v) S.settings.auras = v pcall(updateAura) end)
 	button(right, "Предпросмотр", 20, 148, 390, 38, function()
 		local ch = player.Character
 		doJump(ch and ch:FindFirstChild("HumanoidRootPart"))
@@ -2074,17 +3140,20 @@ do
 
 	local right = card(pDeath, RX, 0, 430, 380)
 	label(right, "Скинченджер · виден только тебе", 20, 14, 390, 24, 16, C.text, true)
-	local box = textbox(right, "Ник игрока Roblox", 20, 50, 290, 38)
-	local vp = new("ViewportFrame", {Position = px(20, 100), Size = px(190, 230), BackgroundColor3 = Color3.fromRGB(28, 28, 36),
-		Ambient = Color3.fromRGB(170, 170, 185), LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-1, -1, 1)}, right)
+	local box = textbox(right, "Ник или UserID", 18, 50, 292, 36)
+	local vp = new("ViewportFrame", {Position = px(18, 96), Size = px(232, 250),
+		BackgroundColor3 = Color3.fromRGB(26, 26, 33), Ambient = Color3.fromRGB(175, 175, 190),
+		LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-1, -1, 1)}, right)
 	corner(vp, 18)
-	local cam = new("Camera", {FieldOfView = 35}, vp)
+	local vpWorld = new("WorldModel", {}, vp)
+	local cam = new("Camera", {FieldOfView = 32}, vp)
 	vp.CurrentCamera = cam
-	cam.CFrame = CFrame.lookAt(Vector3.new(0, 0.6, -11), Vector3.new(0, 0, 0))
-	local pvName = label(right, "Предпросмотр пуст", 228, 104, 190, 40, 14, C.text, true)
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, 1, -11), Vector3.new(0, 0, 0))
+	local pvName = label(right, "Предпросмотр пуст", 262, 98, 152, 54, 13, C.text, true)
 	pvName.TextWrapped = true
 	pvName.TextYAlignment = Enum.TextYAlignment.Top
-	local status = label(right, "Введи ник и нажми «Показать»", 20, 340, 395, 28, 12, C.sub)
+	local pvId = label(right, "", 262, 154, 152, 16, 11, C.sub)
+	local status = label(right, "Введи ник и нажми «Найти»", 18, 350, 398, 24, 11, C.sub)
 	status.TextWrapped = true
 	status.TextTruncate = Enum.TextTruncate.None
 
@@ -2094,61 +3163,84 @@ do
 		if pending and pending.model then pending.model:Destroy() end
 		pending = nil
 		pvName.Text = "Предпросмотр пуст"
+		pvId.Text = ""
 	end
 	RS.RenderStepped:Connect(function(dt)
-		if pending and pending.model and pending.model.Parent == vp and pDeath.Visible and root.Visible then
-			angle += dt * 0.8
-			pending.model:PivotTo(CFrame.Angles(0, angle, 0))
-		end
+		if not pending or not pending.model or not pending.model.Parent then return end
+		if not pDeath.Visible or not root.Visible then return end
+		angle += dt * 0.55
+		local r = 11.5
+		cam.CFrame = CFrame.lookAt(Vector3.new(math.sin(angle) * r, 1.0, math.cos(angle) * r), Vector3.new(0, 0, 0))
 	end)
-	local function loadPreview()
-		local name = box.Text:gsub("%s", "")
-		if name == "" then return end
-		status.Text = "Загрузка..."
-		task.spawn(function()
-			local ok, id = pcall(Players.GetUserIdFromNameAsync, Players, name)
-			if not ok then status.Text = "Игрок не найден" return end
-			local ok2, desc = pcall(Players.GetHumanoidDescriptionFromUserId, Players, id)
-			if not ok2 then status.Text = "Не удалось загрузить скин: " .. tostring(desc) return end
-			-- предпросмотр собираем в rig персонажа: что видно — то и наденется
-			-- (у R6-аватара это всегда квадратные блоки)
-			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-			local rig = (hum and hum.RigType) or Enum.HumanoidRigType.R6
-			local ok3, model = pcall(Players.CreateHumanoidModelFromDescription, Players, desc, rig)
-			if not ok3 then status.Text = "Не удалось собрать модель: " .. tostring(model) return end
-			clearPreview()
-			for _, d in model:GetDescendants() do
-				if d:IsA("Script") or d:IsA("LocalScript") then d:Destroy() end
+	local function loadAvatar(userId)
+		if not userId then return end
+		status.Text = "Загрузка аватара..."
+		local okDesc, desc = pcall(Players.GetHumanoidDescriptionFromUserId, Players, userId)
+		if not okDesc or not desc then
+			status.Text = "Не удалось загрузить скин: " .. tostring(desc)
+			return
+		end
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local rig = (hum and hum.RigType) or Enum.HumanoidRigType.R15
+		local model = buildAvatarModel(desc, rig)
+		if not model then
+			status.Text = "Не удалось собрать модель"
+			return
+		end
+		model.Name = "KOI_Preview"
+		clearPreview()
+		model.Parent = vpWorld
+		model:PivotTo(CFrame.new(0, 0, 0))
+		fixAccessories(model)
+		placeAccessories(model)
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide, d.CanTouch, d.CanQuery = false, false, false
 			end
-			model.Parent = vp
-			model:PivotTo(CFrame.new(0, 0, 0))
-			pending = {userId = id, desc = desc, model = model}
-			local okn, canon = pcall(Players.GetNameFromUserIdAsync, Players, id)
-			pvName.Text = (okn and canon or name) .. "\nID " .. id
-			status.Text = "Предпросмотр готов. Надеть или отменить?"
+		end
+		pending = {userId = userId, desc = desc, model = model}
+		local okName, canon = pcall(Players.GetNameFromUserIdAsync, Players, userId)
+		pvName.Text = okName and canon or "Аватар"
+		pvId.Text = "UserID " .. userId
+		status.Text = "Готово. Жми «Надеть»."
+	end
+	local function loadPreview()
+		local raw = box.Text:gsub("%s", "")
+		if raw == "" then status.Text = "Введи ник или UserID" return end
+		local asId = tonumber(raw)
+		if asId and asId > 0 then
+			task.spawn(loadAvatar, asId)
+			return
+		end
+		status.Text = "Ищу игрока..."
+		task.spawn(function()
+			local ok, id = pcall(Players.GetUserIdFromNameAsync, Players, raw)
+			if not ok or not id then status.Text = "Игрок не найден" return end
+			loadAvatar(id)
 		end)
 	end
-	button(right, "Показать", 320, 50, 90, 38, loadPreview, ACCENT0)
+	button(right, "Найти", 320, 50, 94, 36, loadPreview, ACCENT0)
 	box.FocusLost:Connect(function(enter) if enter then loadPreview() end end)
-
-	button(right, "Надеть", 228, 160, 182, 38, function()
-		if not pending then status.Text = "Сначала сделай предпросмотр" return end
-		status.Text = "Надеваю..."
+	button(right, "Надеть", 262, 180, 152, 38, function()
+		if not pending then status.Text = "Сначала найди аватар" return end
 		local pd = pending
+		pending = nil
+		status.Text = "Надеваю..."
 		task.spawn(function()
 			local ok, msg = wearSkin(pd.desc, pd.model)
 			if ok then S.skinUserId = pd.userId end
 			status.Text = msg
 		end)
 	end, C.good)
-	button(right, "Не надевать", 228, 206, 182, 38, function()
-		clearPreview()
-		status.Text = "Предпросмотр отменён"
-	end)
-	button(right, "Вернуть свой скин", 228, 252, 182, 38, function()
+	button(right, "Снять скин", 262, 224, 152, 36, function()
 		S.skinUserId = nil
 		tryOnStop()
+		clearPreview()
 		status.Text = "Свой скин возвращён"
+	end)
+	button(right, "Мой аватар", 262, 266, 152, 34, function()
+		task.spawn(loadAvatar, player.UserId)
 	end)
 end
 
@@ -2196,7 +3288,8 @@ do
 	local idBox = textbox(right, "ID трека (Roblox)", 20, 18, 270, 38)
 	button(right, "Добавить", 300, 18, 110, 38, function() addTrack(idBox.Text) idBox.Text = "" end, ACCENT0)
 	local list = new("ScrollingFrame", {Position = px(20, 68), Size = px(390, 296), BackgroundTransparency = 1,
-		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = px(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y}, right)
+		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = px(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		Active = true}, right)
 	new("UIListLayout", {Padding = UDim.new(0, 6)}, list)
 	function rebuildList()
 		for _, c in list:GetChildren() do if c:IsA("Frame") then c:Destroy() end end
@@ -2294,7 +3387,7 @@ do
 			label(f, d[1], 20, y, 380, 20, 14)
 			slider(f, 20, y + 30, 300, d[3], d[4],
 				function() return S.settings[d[2]] end,
-				function(v) S.settings[d[2]] = v updateAura() end, d[5])
+				function(v) S.settings[d[2]] = v pcall(updateAura) end, d[5])
 		end
 		label(f, "Ниже значения — выше FPS.", 20, 330, 380, 20, 12, C.sub)
 	end
@@ -2307,9 +3400,12 @@ do
 		toggle(f, 372, 58, function() return S.theme.island end, function(v) S.theme.island = v applyTheme() end)
 		label(f, "Показывать трек в острове", 20, 102, 330, 24, 14)
 		toggle(f, 372, 102, function() return S.theme.islandMusic end, function(v) S.theme.islandMusic = v end)
-		button(f, "Вернуть остров на место", 20, 150, 400, 38, function() island.Position = ISLAND_POS end)
+		label(f, "Прозрачность острова", 20, 150, 300, 22, 14)
+		slider(f, 20, 178, 300, 0, 0.85, function() return S.theme.islandTr or THEME_DEFAULT.islandTr end,
+			function(v) S.theme.islandTr = v applyTheme() end)
+		button(f, "Вернуть остров на место", 20, 214, 400, 38, function() island.Position = ISLAND_POS end)
 		local info = label(f, "Тап по острову — открыть или закрыть меню. Зажми и перетащи, чтобы переместить его куда угодно. Когда играет музыка, остров расширяется и показывает трек.",
-			20, 206, 400, 90, 13, C.sub)
+			20, 268, 400, 90, 13, C.sub)
 		info.TextWrapped = true
 		info.TextYAlignment = Enum.TextYAlignment.Top
 		info.TextTruncate = Enum.TextTruncate.None
@@ -2358,8 +3454,8 @@ do
 	local qk = card(pSet, RX, 0, 430, 150)
 	label(qk, "Быстрые настройки", 20, 12, 300, 22, 15, C.text, true)
 	local tiles = {
-		{"✨", "Аура", function() return S.settings.auras end, function(v) S.settings.auras = v updateAura() end},
-		{"🦘", "Прыжок", function() return S.jumpFx.on end, function(v) S.jumpFx.on = v updateAura() end},
+		{"✨", "Аура", function() return S.settings.auras end, function(v) S.settings.auras = v pcall(updateAura) end},
+		{"🦘", "Прыжок", function() return S.jumpFx.on end, function(v) S.jumpFx.on = v pcall(updateAura) end},
 		{"💀", "Смерть", function() return S.deathFx.on end, function(v) S.deathFx.on = v end},
 	}
 	for i, t in tiles do
@@ -2399,6 +3495,153 @@ do
 end
 
 ------------------------------------------------------------
+-- КОСМЕТИКА
+------------------------------------------------------------
+do
+	local okCos, errCos = pcall(function()
+	local head = card(pCos, 0, 0, 1120, 60)
+	local lvlTile = new("Frame", {Position = px(16, 6), Size = px(48, 48), BackgroundColor3 = C.accent}, head)
+	corner(lvlTile, 14)
+	new("UIGradient", {Rotation = 90, Color = ColorSequence.new(C.accent, Color3.fromRGB(130, 80, 255))}, lvlTile)
+	local lvlTileT = label(lvlTile, "1", 0, 0, 48, 48, 22, C.text, true, Enum.TextXAlignment.Center)
+	local lvlL = label(head, "", 78, 8, 260, 26, 20, C.text, true)
+	local lvlSub = label(head, "", 78, 34, 280, 16, 11, C.sub)
+	local _, setXp = bar(head, 360, 24, 480, 10)
+	local xpL = label(head, "", 852, 18, 250, 20, 13, C.sub, true, Enum.TextXAlignment.Right)
+
+	local CAT_LABEL = {frame = "Рамки", style = "Стиль ника", title = "Титул", bg = "Фон", color = "Цвет ника"}
+	local CAT_COLOR = {
+		frame = Color3.fromRGB(160, 130, 255),
+		style = Color3.fromRGB(255, 140, 200),
+		title = Color3.fromRGB(255, 200, 90),
+		bg = Color3.fromRGB(90, 190, 255),
+		color = Color3.fromRGB(110, 230, 150),
+	}
+
+	local filter = "all"
+	local cards = {}
+
+	local function equip(item)
+		if S.level < item.req then
+			toast("Откроется на " .. item.req .. " уровне")
+			return
+		end
+		if item.cat == "frame" then S.cosmetics.frame = item.name
+		elseif item.cat == "style" then S.cosmetics.style = item.name
+		elseif item.cat == "title" then
+			S.cosmetics.title = item.name
+			S.title = item.name
+			if item.color then S.color = item.color end
+		elseif item.cat == "bg" then S.cosmetics.bg = item.name
+		elseif item.cat == "color" then
+			S.cosmetics.color = item.name
+			S.nickColor = item.color
+		end
+		pcall(applyCosmetics)
+		refreshAll()
+		toast("Надето: " .. item.name)
+	end
+
+	local function isEquipped(item)
+		if item.cat == "frame" then return S.cosmetics.frame == item.name end
+		if item.cat == "style" then return S.cosmetics.style == item.name end
+		if item.cat == "title" then return S.cosmetics.title == item.name end
+		if item.cat == "bg" then return S.cosmetics.bg == item.name end
+		return S.nickColor ~= nil and S.cosmetics.color == item.name
+	end
+
+	local grid = new("ScrollingFrame", {Position = px(0, 104), Size = px(1120, 276), BackgroundTransparency = 1,
+		BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = px(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y}, pCos)
+	new("UIGridLayout", {CellSize = UDim2.fromOffset(272, 62), CellPadding = UDim2.fromOffset(8, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder}, grid)
+
+	local function makeCard(item, order)
+		local accent = item.color or item.c1 or CAT_COLOR[item.cat] or C.line
+		local btn = new("TextButton", {Size = UDim2.fromOffset(272, 62), BackgroundColor3 = C.card,
+			BackgroundTransparency = 0.15, Text = "", AutoButtonColor = false, LayoutOrder = order}, grid)
+		corner(btn, 16)
+		local stroke = new("UIStroke", {Color = accent, Transparency = 0.8, Thickness = 1.5}, btn)
+		local iconL = label(btn, item.icon or "•", 10, 0, 30, 62, 18, accent, false, Enum.TextXAlignment.Center)
+		local nameL = label(btn, item.name, 42, 8, 150, 20, 14, C.text, true)
+		local subL = label(btn, "", 42, 30, 150, 16, 10, C.sub)
+		local badge = new("Frame", {Position = px(176, 34), Size = px(84, 20), BackgroundColor3 = C.good,
+			BackgroundTransparency = 0.1, Visible = false}, btn)
+		corner(badge, 10)
+		label(badge, "✓ Надето", 0, 0, 84, 20, 10, C.text, true, Enum.TextXAlignment.Center)
+		onTap(btn, function() equip(item) end)
+		return {btn = btn, stroke = stroke, iconL = iconL, nameL = nameL, subL = subL, badge = badge,
+			item = item, accent = accent}
+	end
+
+	local function rebuild()
+		for _, c in cards do c.btn:Destroy() end
+		cards = {}
+		for _, item in COSMETICS do
+			if filter == "all" or item.cat == filter then
+				cards[#cards + 1] = makeCard(item, #cards + 1)
+			end
+		end
+	end
+
+	-- фильтры
+	local chips = {
+		{"Все", "all", 66},
+		{"Рамки", "frame", 92},
+		{"Стиль ника", "style", 132},
+		{"Титулы", "title", 100},
+		{"Фоны", "bg", 82},
+		{"Цвета", "color", 92},
+	}
+	local chipBtns = {}
+	local function setFilter(f)
+		filter = f
+		for i, b in chipBtns do
+			local on = chips[i][2] == f
+			b.BackgroundColor3 = on and C.accent or C.panel2
+			b.TextColor3 = on and Color3.new(1, 1, 1) or C.sub
+		end
+		rebuild()
+		refreshAll()
+	end
+	local cx = 0
+	for i, c in chips do
+		local b = button(pCos, c[1], cx, 66, c[3], 30, function() setFilter(c[2]) end, C.panel2)
+		b.TextSize = 12
+		chipBtns[i] = b
+		cx += c[3] + 6
+	end
+	setFilter("all")
+
+	local function totalXP()
+		local t = S.xp
+		for l = 1, S.level - 1 do t += need(l) end
+		return math.floor(t)
+	end
+
+	onRefresh(function()
+		lvlTileT.Text = tostring(S.level)
+		lvlL.Text = "Уровень " .. S.level
+		lvlSub.Text = "Всего опыта: " .. totalXP() .. " XP"
+		setXp(S.xp / need(S.level))
+		xpL.Text = math.floor(S.xp) .. " / " .. need(S.level) .. " XP"
+		for _, c in cards do
+			local item = c.item
+			local unlocked = S.level >= item.req
+			c.btn.BackgroundTransparency = unlocked and 0.15 or 0.55
+			c.nameL.TextColor3 = unlocked and C.text or C.sub
+			c.iconL.TextColor3 = unlocked and c.accent or C.sub
+			c.subL.Text = unlocked and ("Надеть · " .. (CAT_LABEL[item.cat] or ""))
+				or ("🔒 Откроется на " .. item.req .. " ур.")
+			c.subL.TextColor3 = unlocked and C.sub or Color3.fromRGB(120, 120, 135)
+			c.badge.Visible = isEquipped(item)
+			c.stroke.Transparency = isEquipped(item) and 0.1 or 0.8
+		end
+	end)
+	end)
+	if not okCos then warn("[koiyoki] cosmetics: " .. tostring(errCos)) end
+end
+
+------------------------------------------------------------
 -- ВВОД, ПЕРСОНАЖ, ЦИКЛЫ
 ------------------------------------------------------------
 UIS.InputBegan:Connect(function(i, gp)
@@ -2416,7 +3659,7 @@ UIS.InputBegan:Connect(function(i, gp)
 		setMenu(not menuOpen)
 	elseif k == S.binds.jumpFx then
 		S.jumpFx.on = not S.jumpFx.on
-		updateAura() refreshAll()
+		pcall(updateAura) refreshAll()
 		toast("Эффект прыжка: " .. (S.jumpFx.on and "вкл" or "выкл"))
 	elseif k == S.binds.deathFx then
 		S.deathFx.on = not S.deathFx.on
@@ -2429,161 +3672,7 @@ UIS.InputBegan:Connect(function(i, gp)
 	end
 end)
 
-------------------------------------------------------------
--- АКСЕССУАРЫ: подгонка положения (видно только тебе)
-------------------------------------------------------------
-do
-	local left = card(pAcc, 0, 0, 552, 380)
-	label(left, "Аксессуары на персонаже", 22, 14, 380, 24, 16, C.text, true)
-	label(left, "Выбери вещь слева — и двигай стрелками справа", 22, 40, 500, 18, 12, C.sub)
 
-	local stepV = 0.1
-	local selected = nil
-	local offs = S.accOff or {}
-	S.accOff = offs
-
-	local function humNow()
-		local ch = player.Character
-		return ch and ch:FindFirstChildOfClass("Humanoid")
-	end
-	local function accs()
-		local h = humNow()
-		if not h then return {} end
-		local ok, list = pcall(function() return h:GetAccessories() end)
-		return (ok and list) or {}
-	end
-	local function weldOf(acc)
-		local handle = acc:FindFirstChild("Handle")
-		if not handle or not handle:IsA("BasePart") then return nil end
-		for _, w in handle:GetChildren() do
-			if w:IsA("Weld") then
-				local other = (w.Part0 == handle) and w.Part1 or w.Part0
-				if other and other.Name == "Head" then return w end
-			end
-		end
-		for _, w in handle:GetChildren() do
-			if w:IsA("Weld") then return w end
-		end
-		return nil
-	end
-	local function keyOf(a)
-		return a.Name .. "|" .. tostring(a.AccessoryType and a.AccessoryType.Name or "?")
-	end
-	local function applyAccObj(acc)
-		if not acc then return false end
-		local w = weldOf(acc)
-		if not w then return false end
-		local base = w:GetAttribute("KOI_BASE")
-		if not base then
-			w:SetAttribute("KOI_BASE", w.C0)
-			base = w.C0
-		end
-		local o = offs[keyOf(acc)]
-		if o then
-			w.C0 = base * CFrame.new(o.p) * CFrame.Angles(math.rad(o.r.X), math.rad(o.r.Y), math.rad(o.r.Z))
-		else
-			w.C0 = base
-		end
-		return true
-	end
-	local function applyAcc(i) return applyAccObj(accs()[i]) end
-	local function reapplyAll()
-		for _, a in ipairs(accs()) do applyAccObj(a) end
-	end
-	local function change(fn)
-		if not selected then toast("Сначала выбери аксессуар") return end
-		local a = accs()[selected]
-		if not a then toast("Аксессуар не найден — открой список заново") return end
-		local k = keyOf(a)
-		local o = offs[k] or {p = Vector3.new(), r = Vector3.new()}
-		fn(o)
-		offs[k] = o
-		if not applyAccObj(a) then toast("Эту вещь не сдвинуть — нет сварки с головой") end
-	end
-
-	-- список аксессуаров
-	local btns = {}
-	for i = 1, 10 do
-		local col = (i - 1) % 2
-		local row = (i - 1) // 2
-		local b = button(left, "", 22 + col * 258, 70 + row * 46, 246, 40, function()
-			selected = i
-			refreshAll()
-		end, C.panel2)
-		b.TextSize = 12
-		btns[i] = b
-	end
-
-	local right = card(pAcc, 552, 0, 568, 380)
-	local selL = label(right, "Ничего не выбрано", 22, 14, 520, 24, 16, C.text, true)
-	label(right, "Шаг сдвига (в стадах). Всё видно только тебе.", 22, 40, 520, 18, 12, C.sub)
-
-	local steps = {0.05, 0.1, 0.25}
-	local stepBtns = {}
-	for i, v in ipairs(steps) do
-		local b = button(right, tostring(v), 22 + (i - 1) * 68, 66, 60, 30, function()
-			stepV = v
-			refreshAll()
-		end, C.panel2)
-		b.TextSize = 12
-		stepBtns[i] = b
-	end
-
-	local dirs = {
-		{"▲ выше", 0, 1, 0}, {"▼ ниже", 0, -1, 0}, {"◀ левее", -1, 0, 0},
-		{"▶ правее", 1, 0, 0}, {"⤺ назад", 0, 0, 1}, {"⤻ вперёд", 0, 0, -1},
-	}
-	for i, d in ipairs(dirs) do
-		local c = (i - 1) % 3
-		local r = (i - 1) // 3
-		button(right, d[1], 22 + c * 172, 112 + r * 48, 160, 38, function()
-			change(function(o) o.p = o.p + Vector3.new(d[2], d[3], d[4]) * stepV end)
-		end, C.panel2)
-	end
-	button(right, "⟲ поворот", 22, 212, 160, 38, function()
-		change(function(o) o.r = o.r + Vector3.new(0, -15, 0) end)
-	end, C.panel2)
-	button(right, "поворот ⟳", 194, 212, 160, 38, function()
-		change(function(o) o.r = o.r + Vector3.new(0, 15, 0) end)
-	end, C.panel2)
-	button(right, "Сброс", 366, 212, 160, 38, function()
-		if not selected then toast("Сначала выбери аксессуар") return end
-		local a = accs()[selected]
-		if not a then return end
-		offs[keyOf(a)] = nil
-		applyAccObj(a)
-		toast("Положение сброшено")
-	end, C.card)
-	label(right, "Если корона и рога сидят в одной точке — Roblox ставит все шапки на один аттачмент. Подними/опусти одну из них здесь.",
-		22, 262, 520, 60, 12, C.sub)
-	label(right, "Сдвиг живёт до перезахода в игру.", 22, 330, 520, 18, 11, C.sub)
-
-	onRefresh(function()
-		local list = accs()
-		for i, b in ipairs(btns) do
-			local a = list[i]
-			if a then
-				local kind = a.AccessoryType and a.AccessoryType.Name or "?"
-				b.Visible = true
-				b.Text = "  " .. a.Name .. " · " .. kind
-				b.TextXAlignment = Enum.TextXAlignment.Left
-				local on = (selected == i)
-				b.BackgroundColor3 = on and C.text or C.panel2
-				b.TextColor3 = on and C.bg or C.text
-			else
-				b.Visible = false
-			end
-		end
-		for i, b in ipairs(stepBtns) do
-			local on = math.abs(stepV - steps[i]) < 1e-6
-			b.BackgroundColor3 = on and C.text or C.panel2
-			b.TextColor3 = on and C.bg or C.text
-		end
-		local a = selected and list[selected]
-		selL.Text = a and ("Выбрано: " .. a.Name) or "Ничего не выбрано"
-		reapplyAll()
-	end)
-end
 
 local function onChar(ch, force)
 	if not force and ch:GetAttribute("KOI_HOOKED") then return end
@@ -2591,13 +3680,9 @@ local function onChar(ch, force)
 	local hum = ch:WaitForChild("Humanoid")
 	local hrp = ch:WaitForChild("HumanoidRootPart")
 	tryOnStop()
-	updateAura()
-	if S.skinUserId and not ch:GetAttribute("KOI_APPLIED") then
-		task.spawn(function()
-			local ok, desc = pcall(Players.GetHumanoidDescriptionFromUserId, Players, S.skinUserId)
-			if ok then wearSkin(desc, nil) end
-		end)
-	end
+
+	-- Сначала счёт прыжков и смерть, потом аура: ошибка в эффектах
+	-- больше не отключает прыжки и повторный скин.
 	hum.StateChanged:Connect(function(_, new)
 		if new == Enum.HumanoidStateType.Jumping then
 			S.stats.jumps += 1
@@ -2607,17 +3692,25 @@ local function onChar(ch, force)
 			S.jumpFx.jumps[n] = (S.jumpFx.jumps[n] or 0) + 1
 			if fxLevel(n) ~= before then
 				toast("Эффект «" .. n .. "» достиг уровня " .. fxLevel(n))
-				updateAura()
+				pcall(updateAura)
 			end
-			doJump(hrp)
+			pcall(doJump, hrp)
 		end
 	end)
 	hum.Died:Connect(function()
 		S.stats.deaths += 1
 		tryOnStop()
 		clearAura()
-		playDeath(ch)
+		pcall(playDeath, ch)
 	end)
+
+	pcall(updateAura)
+	if S.skinUserId and not ch:GetAttribute("KOI_APPLIED") then
+		task.spawn(function()
+			local ok, desc = pcall(Players.GetHumanoidDescriptionFromUserId, Players, S.skinUserId)
+			if ok and desc then pcall(wearSkin, desc, nil) end
+		end)
+	end
 end
 player.CharacterAdded:Connect(onChar)
 HOOK_CHAR = onChar
