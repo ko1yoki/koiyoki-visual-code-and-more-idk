@@ -204,19 +204,19 @@ local REWARDS = {
 	[7] = {text = "Эффект прыжка: Лёд", unlock = "jump:Лёд"},
 	[8] = {text = "Титул «Мастер» + эффект смерти: Лёд", title = "Мастер", unlock = "death:Лёд"},
 	[9] = {text = "Эффект прыжка: Звёзды", unlock = "jump:Звёзды"},
-	[10] = {text = "Титул «Легенда»", title = "Легенда"},
+	[10] = {text = "Титул «Легенда» + эффект смерти: Молния", title = "Легенда", unlock = "death:Молния"},
 	[11] = {text = "Эффект прыжка: Космос", unlock = "jump:Космос"},
-	[12] = {text = "Титул «Космонавт»", title = "Космонавт"},
+	[12] = {text = "Титул «Космонавт» + эффект смерти: Листья", title = "Космонавт", unlock = "death:Листья"},
 	[13] = {text = "Эффект прыжка: Чёрная молния", unlock = "jump:Чёрная молния"},
-	[14] = {text = "Цвет профиля: Малиновый", color = Color3.fromRGB(255, 110, 190)},
+	[14] = {text = "Цвет профиля: Малиновый + эффект смерти: Чёрная дыра", color = Color3.fromRGB(255, 110, 190), unlock = "death:Чёрная дыра"},
 	[15] = {text = "Эффект прыжка: Сакура + титул «Бог прыжков»", unlock = "jump:Сакура", title = "Бог прыжков"},
-	[16] = {text = "Титул «Кибер»", title = "Кибер"},
+	[16] = {text = "Титул «Кибер» + эффект смерти: Радуга", title = "Кибер", unlock = "death:Радуга"},
 	[17] = {text = "Эффект прыжка: Гроза", unlock = "jump:Гроза"},
-	[18] = {text = "Титул «Сакура»", title = "Сакура"},
+	[18] = {text = "Титул «Сакура» + эффект смерти: Глитч", title = "Сакура", unlock = "death:Глитч"},
 	[19] = {text = "Эффект прыжка: Плазма + титул «Снежинка»", unlock = "jump:Плазма", title = "Снежинка"},
-	[20] = {text = "Титул «Тень»", title = "Тень"},
+	[20] = {text = "Титул «Тень» + эффект смерти: Песчаный вихрь", title = "Тень", unlock = "death:Песчаный вихрь"},
 	[21] = {text = "Эффект прыжка: Листья + титул «Идол»", unlock = "jump:Листья", title = "Идол"},
-	[22] = {text = "Цвет профиля: Лаймовый", color = Color3.fromRGB(130, 255, 150)},
+	[22] = {text = "Цвет профиля: Лаймовый + эффект смерти: Обезглавливание", color = Color3.fromRGB(130, 255, 150), unlock = "death:Обезглавливание"},
 	[23] = {text = "Эффект прыжка: Пузыри + титул «Луна»", unlock = "jump:Пузыри", title = "Луна"},
 	[24] = {text = "Цвет профиля: Золотой", color = Color3.fromRGB(255, 210, 80)},
 	[25] = {text = "Эффект прыжка: Кровь + титул «Император»", unlock = "jump:Кровь", title = "Император"},
@@ -525,8 +525,15 @@ for lvl, r in REWARDS do if r.unlock then unlockLevelOf[r.unlock] = lvl end end
 local DEATH = {
 	{name = "Пепел", desc = "Тело рассыпается в серый дым"},
 	{name = "Распад", desc = "Неоновый распад вверх"},
-	{name = "Лёд", desc = "Заморозка и осколки"},
+	{name = "Лёд", desc = "Ледяная глыба раскалывается на осколки"},
 	{name = "Сакура", desc = "Вырастает сакура, лепестки по ветру"},
+	{name = "Молния", desc = "Разряд с неба испепеляет тело"},
+	{name = "Листья", desc = "Тело распадается на зелёные листья"},
+	{name = "Чёрная дыра", desc = "Воронка затягивает тело"},
+	{name = "Радуга", desc = "Тело разлетается радужными осколками"},
+	{name = "Глитч", desc = "Пиксельный сбой рвёт тело"},
+	{name = "Песчаный вихрь", desc = "Песок уносит тело по ветру"},
+	{name = "Обезглавливание", desc = "Голова падает, из шеи хлещет кровь"},
 }
 local AURA_TEXT = {"едва заметная", "лёгкое мерцание", "яркая", "мощная", "легендарная"}
 local function fxLevel(n) return math.min(5, 1 + math.floor((S.jumpFx.jumps[n] or 0) / 20)) end
@@ -720,7 +727,8 @@ local function makeScrollPage()
 end
 local pHome = makePage()
 local pJump = makeScrollPage()
-local pDeath, pMusic, pCos, pSet = makePage(), makePage(), makePage(), makePage()
+local pDeath = makeScrollPage()
+local pMusic, pCos, pSet = makePage(), makePage(), makePage()
 local RX = 690
 
 local curPage = 1
@@ -2152,6 +2160,28 @@ function FX.goldCoin(pos, size, life)
 	return coin
 end
 
+function FX.coinPile(center, life)
+	local model = new("Model", {Name = "KoiyokiCoinPile"}, workspace)
+	model.WorldPivot = CFrame.new(center)
+	for i = 1, math.random(5, 8) do
+		local ang = math.random() * math.pi * 2
+		local dist = math.random() * 1.1
+		local coin = FX.goldCoin(center + Vector3.new(math.cos(ang) * dist,
+			0.08 + math.random() * 0.28, math.sin(ang) * dist), 0.22 + math.random() * 0.18)
+		coin.Parent = model
+		coin.CFrame = CFrame.new(coin.Position) * CFrame.Angles(math.random() * 0.5,
+			math.random() * math.pi * 2, math.pi / 2 + (math.random() - 0.5) * 0.25)
+	end
+	task.delay(life or 3.0, function()
+		if not model.Parent then return end
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then TS:Create(d, TweenInfo.new(0.7), {Transparency = 1}):Play() end
+		end
+		Debris:AddItem(model, 0.8)
+	end)
+	return model
+end
+
 FX.jump = {}
 FX.aura = {}
 
@@ -2731,6 +2761,7 @@ function FX.aura.royal(hrp, lv, st, def)
 	task.spawn(function()
 		local my = auraTok
 		local t = 0
+		local pileT = 0
 		while auraTok == my do
 			local ch = player.Character
 			local r = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -2738,14 +2769,29 @@ function FX.aura.royal(hrp, lv, st, def)
 			if head and crown.Parent then
 				crown:PivotTo(head.CFrame * CFrame.new(0, 0.65, 0))
 			end
+			if r then
+				pileT += 0.08
+				if pileT > 1.25 then
+					pileT = 0
+					local g = groundPoint(r.Position, 100)
+					local pile = FX.coinPile(g + Vector3.new((math.random() - 0.5) * 3.5, 0,
+						(math.random() - 0.5) * 3.5), 3.2)
+					auraExtra[#auraExtra + 1] = pile
+				end
+			end
 			if t > 0.32 and r then
 				t = 0
 				for i = 1, math.random(2, 3) do
-					local coin = FX.goldCoin(r.Position + Vector3.new((math.random() - 0.5) * 8,
-						7 + math.random() * 4, (math.random() - 0.5) * 8), 0.32 + math.random() * 0.25,
-						2.2)
-					TS:Create(coin, TweenInfo.new(1.8 + math.random() * 0.5, Enum.EasingStyle.Quad,
-						Enum.EasingDirection.In), {CFrame = coin.CFrame * CFrame.new(0, -9, 0),
+					local spread = (i == 1) and 0.7 or 4.2
+					local pos = r.Position + Vector3.new((math.random() - 0.5) * spread,
+						2.5 + math.random() * 1.5, (math.random() - 0.5) * spread)
+					local g = groundPoint(pos, 100)
+					local coin = FX.goldCoin(pos, 0.32 + math.random() * 0.25, 2.2)
+					TS:Create(coin, TweenInfo.new(1.15 + math.random() * 0.4, Enum.EasingStyle.Quad,
+						Enum.EasingDirection.In), {
+						CFrame = CFrame.new(Vector3.new(pos.X + (math.random() - 0.5) * 0.7, g.Y + 0.2,
+							pos.Z + (math.random() - 0.5) * 0.7))
+							* CFrame.Angles(0, math.random() * math.pi * 2, math.pi / 2),
 						Transparency = 1}):Play()
 				end
 			end
@@ -3354,9 +3400,23 @@ local function updateAura()
 	auraTrail(hrp, def.color, lv, st)
 end
 
+function FX.deathFade(ch, life, color, material)
+	for _, p in ch:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			if color then p.Color = color end
+			if material then p.Material = material end
+			TS:Create(p, TweenInfo.new(life), {Transparency = 1}):Play()
+		end
+	end
+end
+
 local function playDeath(ch)
 	if not S.deathFx.on then return end
 	local st, name = S.settings, S.deathFx.selected
+	local hrp = ch:FindFirstChild("HumanoidRootPart")
+	local pos = hrp and hrp.Position or Vector3.new(0, 3, 0)
+	local ground = groundPoint(pos)
 	if name == "Сакура" then
 		local hrp = ch:FindFirstChild("HumanoidRootPart")
 		local pos = hrp and hrp.Position or Vector3.new(0, 3, 0)
@@ -3382,6 +3442,233 @@ local function playDeath(ch)
 		end)
 		return
 	end
+
+	if name == "Лёд" then
+		local ice = Color3.fromRGB(150, 225, 255)
+		local block = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.Ice, Color = ice, Transparency = 0.38,
+			Size = Vector3.new(3.2, 5.0, 3.2), CFrame = CFrame.new(pos)}, workspace)
+		for _, p in ch:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+				p.Material = Enum.Material.Ice
+				p.Color = ice
+				p.Transparency = 0.12
+			end
+		end
+		flash(pos, ice, 6, 0.35, 18)
+		task.delay(0.7 * st.life, function()
+			for _, p in ch:GetDescendants() do
+				if p:IsA("BasePart") then
+					TS:Create(p, TweenInfo.new(0.45), {Transparency = 1}):Play()
+				end
+			end
+			TS:Create(block, TweenInfo.new(0.45), {Transparency = 1}):Play()
+			Debris:AddItem(block, 0.5)
+			sparkShards(pos, ice, 28, 0.9)
+			burst(pos, ice, math.floor(45 * st.quality * st.intensity),
+				{speed = 14, size = 0.45, accel = Vector3.new(0, -18, 0),
+					spread = Vector2.new(180, 180)}, 1.0)
+		end)
+		return
+	end
+
+	if name == "Молния" then
+		local rim = Color3.fromRGB(190, 240, 255)
+		local glow = Color3.fromRGB(60, 140, 255)
+		local core = Color3.fromRGB(255, 255, 255)
+		for i = 1, MOBILE and 4 or 7 do
+			local a = math.random() * math.pi * 2
+			local sx = math.cos(a) * (1 + math.random() * 4)
+			local sz = math.sin(a) * (1 + math.random() * 4)
+			bolt(pos + Vector3.new(sx, 20 + math.random() * 10, sz), pos + Vector3.new(0, 0.5, 0),
+				{w = 0.1 + math.random() * 0.08, life = 0.3 + math.random() * 0.2,
+					chaos = 1.2, segs = 7, rim = rim, glow = glow, core = core})
+		end
+		flash(pos + Vector3.new(0, 1.0, 0), rim, 9 * st.intensity, 0.4 * st.life, 28)
+		burst(pos, rim, math.floor(35 * st.quality * st.intensity),
+			{speed = 15, size = 0.35, accel = Vector3.new(0, -12, 0),
+				spread = Vector2.new(180, 180)}, 0.8 * st.life)
+		FX.deathFade(ch, 0.55 * st.life, Color3.fromRGB(30, 30, 45), Enum.Material.Neon)
+		return
+	end
+
+	if name == "Листья" then
+		local greens = {Color3.fromRGB(80, 210, 80), Color3.fromRGB(150, 240, 100),
+			Color3.fromRGB(45, 150, 65), Color3.fromRGB(210, 245, 150)}
+		FX.deathFade(ch, 0.65 * st.life, greens[1], Enum.Material.SmoothPlastic)
+		for i = 1, math.floor(65 * st.quality) do
+			local a = math.random() * math.pi * 2
+			local r = 0.2 + math.random() * 1.5
+			petal(pos + Vector3.new(math.cos(a) * r, math.random() * 3, math.sin(a) * r),
+				greens[math.random(#greens)],
+				Vector3.new((math.random() - 0.5) * 4, 2 + math.random() * 3,
+					(math.random() - 0.5) * 4), {life = 1.8, fall = 3.0})
+		end
+		FX.leafPile(ground, 3.6, 24, 4.0)
+		burst(pos, greens[2], math.floor(24 * st.quality * st.intensity),
+			{speed = 9, size = 0.35, accel = Vector3.new(0, -4, 0),
+				spread = Vector2.new(180, 180)}, 0.9 * st.life)
+		flash(pos, greens[2], 4, 0.3 * st.life, 16)
+		return
+	end
+
+	if name == "Чёрная дыра" then
+		local holePos = pos + Vector3.new(0, 1.6, 0)
+		blackHole(holePos, 1.4, Color3.fromRGB(150, 90, 255))
+		for _, p in ch:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+				TS:Create(p, TweenInfo.new(1.0, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{CFrame = CFrame.new(holePos), Transparency = 1, Size = Vector3.one * 0.05}):Play()
+			end
+		end
+		flash(holePos, Color3.fromRGB(90, 40, 150), 6, 0.4 * st.life, 22)
+		burst(holePos, Color3.fromRGB(80, 30, 140), math.floor(30 * st.quality),
+			{speed = 10, size = 0.4, accel = Vector3.new(0, -12, 0),
+				spread = Vector2.new(180, 180)}, 0.8 * st.life)
+		return
+	end
+
+	if name == "Радуга" then
+		local cols = {Color3.fromRGB(255, 80, 90), Color3.fromRGB(255, 180, 60),
+			Color3.fromRGB(255, 235, 100), Color3.fromRGB(90, 225, 130),
+			Color3.fromRGB(80, 190, 255), Color3.fromRGB(160, 110, 255)}
+		for _, p in ch:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+				p.Material = Enum.Material.Neon
+				p.Color = cols[math.random(#cols)]
+				TS:Create(p, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{CFrame = p.CFrame + Vector3.new((math.random() - 0.5) * 6,
+						2 + math.random() * 5, (math.random() - 0.5) * 6), Transparency = 1}):Play()
+			end
+		end
+		for i = 1, 6 do
+			sparkShards(pos, cols[i], 5, 0.8 * st.life)
+			waterRipple(ground + Vector3.new(0, 0.06 + i * 0.005, 0), cols[i],
+				2.0 + i * 0.3, 0.8 * st.life, {smooth = true, thick = 0.035})
+		end
+		flash(pos, Color3.fromRGB(255, 255, 255), 8, 0.4 * st.life, 24)
+		return
+	end
+
+	if name == "Глитч" then
+		local cols = {Color3.fromRGB(0, 255, 240), Color3.fromRGB(255, 0, 200),
+			Color3.fromRGB(190, 255, 40)}
+		local pieces = {}
+		for _, p in ch:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+				p.Material = Enum.Material.Neon
+				p.Color = cols[math.random(#cols)]
+				pieces[#pieces + 1] = p
+			end
+		end
+		for i = 1, #pieces do
+			local p = pieces[i]
+			task.delay(math.random() * 0.9, function()
+				if not p.Parent then return end
+				for k = 1, 4 do
+					p.Transparency = (k % 2 == 0) and 0.1 or 1
+					p.CFrame = p.CFrame + Vector3.new((math.random() - 0.5) * 0.18, 0,
+						(math.random() - 0.5) * 0.18)
+					task.wait(0.035)
+				end
+				for j = 1, 2 do
+					local cube = new("Part", {Anchored = true, CanCollide = false, CanTouch = false,
+						CanQuery = false, CastShadow = false, Material = Enum.Material.Neon,
+						Color = cols[math.random(#cols)], Size = Vector3.one * (0.12 + math.random() * 0.3),
+						Position = p.Position + Vector3.new((math.random() - 0.5) * 0.6,
+							(math.random() - 0.5) * 0.6, (math.random() - 0.5) * 0.6)}, workspace)
+					TS:Create(cube, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+						{Position = cube.Position + Vector3.new((math.random() - 0.5) * 4,
+							1 + math.random() * 3, (math.random() - 0.5) * 4), Transparency = 1}):Play()
+					Debris:AddItem(cube, 0.7)
+				end
+				TS:Create(p, TweenInfo.new(0.2), {Transparency = 1}):Play()
+			end)
+		end
+		sparkShards(pos, cols[2], 18, 0.6)
+		flash(pos, cols[1], 6, 0.25 * st.life, 20)
+		return
+	end
+
+	if name == "Песчаный вихрь" then
+		local sand = Color3.fromRGB(205, 170, 95)
+		FX.deathFade(ch, 1.15 * st.life, sand, Enum.Material.SmoothPlastic)
+		for i = 1, 7 do
+			local holder = new("Part", {Anchored = true, CanCollide = false, CanTouch = false,
+				CanQuery = false, Transparency = 1, Size = Vector3.one * 0.1,
+				Position = pos + Vector3.new((math.random() - 0.5) * 2.6,
+					-3.2 + (i - 1) * 1.05, (math.random() - 0.5) * 2.6)}, workspace)
+			new("ParticleEmitter", {Texture = "rbxasset://textures/particles/smoke_main.dds",
+				Color = ColorSequence.new({ColorSequenceKeypoint.new(0, sand),
+					ColorSequenceKeypoint.new(0.6, Color3.fromRGB(235, 205, 130)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(140, 100, 40))}),
+				LightEmission = 0.35, Rate = 26, Lifetime = NumberRange.new(1.2, 2.4),
+				Speed = NumberRange.new(2, 5), SpreadAngle = Vector2.new(180, 180),
+				Acceleration = Vector3.new(0, 4, 0), Size = NumberSequence.new(2.6, 0),
+				Transparency = NumberSequence.new(0.25, 1)}, holder)
+			Debris:AddItem(holder, 2.8)
+		end
+		burst(pos + Vector3.new(0, 2.5, 0), sand, math.floor(24 * st.quality),
+			{speed = 10, size = 1.2, accel = Vector3.new(0, -4, 0),
+				spread = Vector2.new(180, 180)}, 0.9)
+		burst(pos + Vector3.new(0, -2.0, 0), sand, math.floor(20 * st.quality),
+			{speed = 7, size = 1.4, accel = Vector3.new(0, 4, 0),
+				spread = Vector2.new(180, 180)}, 1.0)
+		sparkShards(pos, sand, 24, 0.8 * st.life)
+		flash(pos, sand, 4, 0.35 * st.life, 18)
+		return
+	end
+
+	if name == "Обезглавливание" then
+		local head = ch:FindFirstChild("Head")
+		local neck = head and (head.Position - Vector3.new(0, head.Size.Y * 0.55, 0)) or pos
+		local headClone = head and head:Clone()
+		if headClone then
+			headClone.Parent = workspace
+			headClone.Anchored = false
+			headClone.CanCollide = true
+			headClone.CanTouch = false
+			headClone.CFrame = head.CFrame
+			headClone.AssemblyLinearVelocity = Vector3.new((math.random() - 0.5) * 4,
+				7 + math.random() * 4, (math.random() - 0.5) * 4)
+			headClone.AssemblyAngularVelocity = Vector3.new((math.random() - 0.5) * 12,
+				(math.random() - 0.5) * 12, (math.random() - 0.5) * 12)
+			Debris:AddItem(headClone, 4)
+		end
+		if head then head.Transparency = 1 end
+		local holder = new("Part", {Anchored = true, CanCollide = false, CanTouch = false,
+			CanQuery = false, Transparency = 1, Size = Vector3.one * 0.1, Position = neck}, workspace)
+		new("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds",
+			Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 55, 65)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 0, 22)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(75, 0, 12))}),
+			LightEmission = 0.45, Rate = 80, Lifetime = NumberRange.new(0.45, 0.9),
+			Speed = NumberRange.new(7, 14), EmissionDirection = Enum.NormalId.Bottom,
+			SpreadAngle = Vector2.new(22, 48), Acceleration = Vector3.new(0, -55, 0),
+			Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.18),
+				NumberSequenceKeypoint.new(1, 0.02)}),
+			Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.05),
+				NumberSequenceKeypoint.new(1, 0.9)})}, holder)
+		Debris:AddItem(holder, 2.6)
+		FX.deathFade(ch, 1.0 * st.life, Color3.fromRGB(80, 40, 40), Enum.Material.SmoothPlastic)
+		burst(neck, Color3.fromRGB(180, 10, 30), math.floor(35 * st.quality),
+			{speed = 10, size = 0.35, accel = Vector3.new(0, -35, 0),
+				spread = Vector2.new(60, 70)}, 0.8)
+		for i = 1, 5 do
+			task.delay(i * 0.28, function()
+				local g = groundPoint(neck + Vector3.new((math.random() - 0.5) * 1.8, 0,
+					(math.random() - 0.5) * 1.8), 100)
+				FX.bloodStain(g, 0.65 + math.random() * 0.55, 2.0)
+			end)
+		end
+		flash(neck, Color3.fromRGB(150, 0, 25), 4, 0.35 * st.life, 14)
+		return
+	end
+
 	local t = 1.4 * st.life
 	local col = (name == "Распад" and Color3.fromRGB(150, 90, 255))
 		or (name == "Лёд" and Color3.fromRGB(150, 220, 255)) or Color3.fromRGB(120, 120, 120)
@@ -4710,7 +4997,7 @@ end
 -- СМЕРТЬ И СКИН
 ------------------------------------------------------------
 do
-	local left = card(pDeath, 0, 0, 430, 380)
+	local left = card(pDeath, 0, 0, 430, 58 + #DEATH * 78 + 12)
 	label(left, "Эффекты смерти", 20, 14, 260, 24, 16, C.text, true)
 	toggle(left, 364, 14, function() return S.deathFx.on end, function(v) S.deathFx.on = v end)
 	for i, def in DEATH do
