@@ -190,22 +190,51 @@ local S = {
 	theme = table.clone(THEME_DEFAULT),
 	skinUserId = nil,
 }
-local unlocked = {["jump:Искры"] = true, ["jump:Чёрная молния"] = true, ["jump:Сакура"] = true,
-	["death:Пепел"] = true, ["death:Сакура"] = true}
-local function need(l) return 100 + 50 * (l - 1) end
+local unlocked = {["jump:Искры"] = true, ["death:Пепел"] = true, ["death:Сакура"] = true}
+local function need(l) return 80 + 30 * (l - 1) end
 
 local REWARDS = {
-	[2] = {text = "Титул «Боец» + зелёный ник", title = "Боец", color = Color3.fromRGB(80, 200, 120)},
+	[1] = {text = "Стартовый эффект: Искры", unlock = "jump:Искры"},
+	[2] = {text = "Титул «Боец»", title = "Боец"},
 	[3] = {text = "Эффект прыжка: Волна", unlock = "jump:Волна"},
-	[4] = {text = "Эффект смерти: Распад", unlock = "death:Распад"},
-	[5] = {text = "Титул «Ветеран» + синий ник", title = "Ветеран", color = Color3.fromRGB(80, 160, 255)},
-	[6] = {text = "Эффект прыжка: Огонь", unlock = "jump:Огонь"},
-	[7] = {text = "Эффект смерти: Лёд", unlock = "death:Лёд"},
-	[8] = {text = "Титул «Мастер» + фиолетовый ник", title = "Мастер", color = Color3.fromRGB(170, 100, 255)},
+	[4] = {text = "Эффект смерти: Распад + бирюзовый ник", unlock = "death:Распад",
+		color = Color3.fromRGB(80, 220, 220)},
+	[5] = {text = "Эффект прыжка: Огонь + титул «Ветеран»", unlock = "jump:Огонь", title = "Ветеран"},
+	[6] = {text = "Титул «Сенпай»", title = "Сенпай"},
+	[7] = {text = "Эффект прыжка: Лёд", unlock = "jump:Лёд"},
+	[8] = {text = "Титул «Мастер» + эффект смерти: Лёд", title = "Мастер", unlock = "death:Лёд"},
 	[9] = {text = "Эффект прыжка: Звёзды", unlock = "jump:Звёзды"},
-	[10] = {text = "Титул «Легенда» + золотой ник", title = "Легенда", color = Color3.fromRGB(255, 190, 60)},
-	[12] = {text = "Эффект прыжка: Космос", unlock = "jump:Космос"},
-	[15] = {text = "Титул «Бог прыжков» + красный ник", title = "Бог прыжков", color = Color3.fromRGB(255, 70, 70)},
+	[10] = {text = "Титул «Легенда»", title = "Легенда"},
+	[11] = {text = "Эффект прыжка: Космос", unlock = "jump:Космос"},
+	[12] = {text = "Титул «Космонавт»", title = "Космонавт"},
+	[13] = {text = "Эффект прыжка: Чёрная молния", unlock = "jump:Чёрная молния"},
+	[14] = {text = "Цвет профиля: Малиновый", color = Color3.fromRGB(255, 110, 190)},
+	[15] = {text = "Эффект прыжка: Сакура + титул «Бог прыжков»", unlock = "jump:Сакура", title = "Бог прыжков"},
+	[16] = {text = "Титул «Кибер»", title = "Кибер"},
+	[17] = {text = "Эффект прыжка: Гроза", unlock = "jump:Гроза"},
+	[18] = {text = "Титул «Сакура»", title = "Сакура"},
+	[19] = {text = "Эффект прыжка: Плазма + титул «Снежинка»", unlock = "jump:Плазма", title = "Снежинка"},
+	[20] = {text = "Титул «Тень»", title = "Тень"},
+	[21] = {text = "Эффект прыжка: Листья + титул «Идол»", unlock = "jump:Листья", title = "Идол"},
+	[22] = {text = "Цвет профиля: Лаймовый", color = Color3.fromRGB(130, 255, 150)},
+	[23] = {text = "Эффект прыжка: Пузыри + титул «Луна»", unlock = "jump:Пузыри", title = "Луна"},
+	[24] = {text = "Цвет профиля: Золотой", color = Color3.fromRGB(255, 210, 80)},
+	[25] = {text = "Эффект прыжка: Кровь + титул «Император»", unlock = "jump:Кровь", title = "Император"},
+	[26] = {text = "Титул «Радуга»", title = "Радуга"},
+	[27] = {text = "Эффект прыжка: Тень", unlock = "jump:Тень"},
+	[28] = {text = "Цвет профиля: Небесный", color = Color3.fromRGB(120, 180, 255)},
+	[29] = {text = "Эффект прыжка: Метеор", unlock = "jump:Метеор"},
+	[30] = {text = "Цвет профиля: Алый", color = Color3.fromRGB(255, 90, 120)},
+	[31] = {text = "Эффект прыжка: Аврора", unlock = "jump:Аврора"},
+	[32] = {text = "Цвет профиля: Фиолетовый", color = Color3.fromRGB(180, 130, 255)},
+	[33] = {text = "Эффект прыжка: Радуга", unlock = "jump:Радуга"},
+	[34] = {text = "Цвет профиля: Аквамарин", color = Color3.fromRGB(90, 255, 220)},
+	[35] = {text = "Эффект прыжка: Кибер", unlock = "jump:Кибер"},
+	[36] = {text = "Цвет профиля: Янтарный", color = Color3.fromRGB(255, 170, 70)},
+	[37] = {text = "Эффект прыжка: Конфетти", unlock = "jump:Конфетти"},
+	[38] = {text = "Цвет профиля: Жемчужный", color = Color3.fromRGB(225, 225, 255)},
+	[39] = {text = "Эффект прыжка: Корона", unlock = "jump:Корона"},
+	[40] = {text = "Титул «Владыка»", title = "Владыка"},
 }
 -- КОСМЕТИКА: рамки, стили ника, титулы, фоны профиля и цвета
 local function rainbowSequence()
@@ -371,6 +400,8 @@ local TITLES = {
 		bg1 = Color3.fromRGB(40, 50, 95), bg2 = Color3.fromRGB(15, 20, 45), font = Enum.Font.Fantasy},
 	{cat = "title", name = "Радуга", icon = "🌈", req = 26, color = Color3.fromRGB(255, 255, 255),
 		bg1 = Color3.fromRGB(60, 40, 90), bg2 = Color3.fromRGB(25, 15, 45), font = Enum.Font.GothamBold},
+	{cat = "title", name = "Владыка", icon = "🔱", req = 40, color = Color3.fromRGB(255, 220, 120),
+		bg1 = Color3.fromRGB(95, 55, 15), bg2 = Color3.fromRGB(35, 15, 45), font = Enum.Font.GothamBlack},
 }
 
 local BANNERS = {
@@ -439,12 +470,53 @@ local JUMP = {
 	{name = "Искры", color = Color3.fromRGB(255, 210, 90), speed = 20, size = 0.5, accel = Vector3.new(0, -25, 0)},
 	{name = "Волна", color = Color3.fromRGB(90, 220, 255), speed = 6, size = 0.8, accel = Vector3.zero, ring = true},
 	{name = "Огонь", color = Color3.fromRGB(255, 120, 40), speed = 10, size = 1.2, accel = Vector3.new(0, 15, 0), tex = "rbxasset://textures/particles/fire_main.dds"},
+	{name = "Лёд", kind = "ice", color = Color3.fromRGB(120, 210, 255),
+		hi = Color3.fromRGB(235, 252, 255), mid = Color3.fromRGB(120, 210, 255), deep = Color3.fromRGB(40, 90, 200),
+		speed = 10, size = 0.7, accel = Vector3.new(0, -14, 0)},
 	{name = "Звёзды", kind = "stars", color = Color3.fromRGB(255, 160, 230), speed = 16, size = 0.7, accel = Vector3.new(0, -8, 0)},
 	{name = "Космос", color = Color3.fromRGB(150, 80, 255), speed = 12, size = 1.4, accel = Vector3.new(0, 5, 0), ring = true},
 	{name = "Чёрная молния", kind = "bolts", color = Color3.fromRGB(16, 16, 20), rim = Color3.fromRGB(255, 38, 40),
 		glow = Color3.fromRGB(196, 14, 22), speed = 0, size = 0},
 	{name = "Сакура", kind = "sakura", color = Color3.fromRGB(255, 172, 206), speed = 8, size = 0.5,
 		accel = Vector3.new(0, -14, 0)},
+	{name = "Гроза", kind = "storm", color = Color3.fromRGB(90, 180, 255),
+		hi = Color3.fromRGB(225, 248, 255), mid = Color3.fromRGB(80, 170, 255), deep = Color3.fromRGB(35, 55, 170),
+		rim = Color3.fromRGB(120, 205, 255), glow = Color3.fromRGB(30, 80, 220), speed = 0, size = 0},
+	{name = "Плазма", kind = "plasma", color = Color3.fromRGB(255, 90, 225),
+		hi = Color3.fromRGB(255, 225, 255), mid = Color3.fromRGB(255, 80, 220), deep = Color3.fromRGB(95, 25, 180),
+		speed = 12, size = 0.8, accel = Vector3.new(0, 6, 0)},
+	{name = "Листья", kind = "leaf", color = Color3.fromRGB(100, 220, 90),
+		hi = Color3.fromRGB(220, 255, 170), mid = Color3.fromRGB(95, 220, 90), deep = Color3.fromRGB(30, 120, 50),
+		speed = 8, size = 0.55, accel = Vector3.new(0, -12, 0)},
+	{name = "Пузыри", kind = "bubbles", color = Color3.fromRGB(100, 215, 255),
+		hi = Color3.fromRGB(225, 252, 255), mid = Color3.fromRGB(100, 215, 255), deep = Color3.fromRGB(40, 120, 220),
+		speed = 5, size = 1.0, accel = Vector3.new(0, 8, 0)},
+	{name = "Кровь", kind = "blood", color = Color3.fromRGB(220, 35, 55),
+		hi = Color3.fromRGB(255, 170, 170), mid = Color3.fromRGB(220, 35, 55), deep = Color3.fromRGB(90, 0, 20),
+		speed = 12, size = 0.7, accel = Vector3.new(0, -8, 0)},
+	{name = "Тень", kind = "shadow", color = Color3.fromRGB(80, 60, 120),
+		hi = Color3.fromRGB(190, 170, 230), mid = Color3.fromRGB(80, 60, 120), deep = Color3.fromRGB(18, 8, 28),
+		speed = 6, size = 1.0, accel = Vector3.new(0, 4, 0)},
+	{name = "Метеор", kind = "meteor", color = Color3.fromRGB(255, 105, 35),
+		hi = Color3.fromRGB(255, 235, 170), mid = Color3.fromRGB(255, 105, 35), deep = Color3.fromRGB(80, 20, 0),
+		speed = 16, size = 0.7, accel = Vector3.new(0, -20, 0)},
+	{name = "Аврора", kind = "aurora", color = Color3.fromRGB(80, 255, 190),
+		hi = Color3.fromRGB(205, 255, 235), mid = Color3.fromRGB(80, 255, 190), deep = Color3.fromRGB(60, 100, 255),
+		speed = 7, size = 0.8, accel = Vector3.new(0, 7, 0)},
+	{name = "Радуга", kind = "rainbow", color = Color3.fromRGB(255, 255, 255),
+		colors = {Color3.fromRGB(255, 90, 90), Color3.fromRGB(255, 205, 90), Color3.fromRGB(120, 255, 150),
+			Color3.fromRGB(90, 200, 255), Color3.fromRGB(165, 120, 255), Color3.fromRGB(255, 130, 220)},
+		speed = 10, size = 0.6, accel = Vector3.new(0, 3, 0)},
+	{name = "Кибер", kind = "cyber", color = Color3.fromRGB(0, 245, 240),
+		hi = Color3.fromRGB(225, 255, 255), mid = Color3.fromRGB(0, 245, 240), deep = Color3.fromRGB(255, 0, 200),
+		speed = 12, size = 0.5, accel = Vector3.new(0, 2, 0)},
+	{name = "Конфетти", kind = "confetti", color = Color3.fromRGB(255, 255, 255),
+		colors = {Color3.fromRGB(255, 80, 100), Color3.fromRGB(255, 210, 70), Color3.fromRGB(80, 230, 140),
+			Color3.fromRGB(80, 190, 255), Color3.fromRGB(190, 120, 255), Color3.fromRGB(255, 150, 220)},
+		speed = 12, size = 0.5, accel = Vector3.new(0, -10, 0)},
+	{name = "Корона", kind = "royal", color = Color3.fromRGB(255, 215, 95),
+		hi = Color3.fromRGB(255, 252, 190), mid = Color3.fromRGB(255, 215, 95), deep = Color3.fromRGB(200, 140, 20),
+		speed = 4, size = 0.45, accel = Vector3.new(0, 2, 0)},
 }
 local JUMPD = {}
 for _, d in JUMP do JUMPD[d.name] = d end
@@ -638,7 +710,17 @@ local function makePage()
 	table.insert(pages, f)
 	return f
 end
-local pHome, pJump, pDeath, pMusic, pCos, pSet = makePage(), makePage(), makePage(), makePage(), makePage(), makePage()
+local function makeScrollPage()
+	local f = new("ScrollingFrame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false,
+		BorderSizePixel = 0, ScrollBarThickness = 5, ScrollBarImageColor3 = C.sub, Active = true,
+		ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = true,
+		CanvasSize = UDim2.new(0, 1120, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y}, zone)
+	table.insert(pages, f)
+	return f
+end
+local pHome = makePage()
+local pJump = makeScrollPage()
+local pDeath, pMusic, pCos, pSet = makePage(), makePage(), makePage(), makePage()
 local RX = 690
 
 local curPage = 1
@@ -792,9 +874,10 @@ local function flash(pos, col, bright, life, range)
 end
 
 -- веер разрядов вокруг персонажа (прыжок)
-local function boltBurst(hrp, lv)
+local function boltBurst(hrp, lv, rim, glow, core)
 	local base = hrp.Position
 	local q = S.settings.quality * S.settings.intensity
+	rim, glow, core = rim or RIM, glow or RIM_DARK, core or CORE
 	local n = math.clamp(math.floor((5 + lv) * q), 3, MOBILE and 5 or 7)
 	for i = 1, n do
 		local ang = (i / n) * math.pi * 2 + math.random() * 0.6
@@ -803,18 +886,18 @@ local function boltBurst(hrp, lv)
 		local r1 = r0 + 1.5 + math.random() * 3.2
 		local b = base + Vector3.new(math.cos(ang) * r1, 1.2 + math.random() * 4.0, math.sin(ang) * r1)
 		bolt(a, b, {w = 0.08 + math.random() * 0.05, life = 0.26 + math.random() * 0.12,
-			chaos = 1.2, segs = 5})
+			chaos = 1.2, segs = 5, rim = rim, glow = glow, core = core})
 	end
 	bolt(base + Vector3.new(0, 9, 0), base + Vector3.new(0, -3, 0),
-		{w = 0.14, life = 0.4, chaos = 1.6, segs = MOBILE and 8 or 11})
+		{w = 0.14, life = 0.4, chaos = 1.6, segs = MOBILE and 8 or 11, rim = rim, glow = glow, core = core})
 	if not MOBILE then
 		local side = (math.random() < 0.5) and 1 or -1
 		bolt(base + Vector3.new(side * 1.6, 7 + math.random(), 0.4), base + Vector3.new(side * 2.7, -1.5, -0.5),
-			{w = 0.08, life = 0.3, chaos = 1.3, segs = 9})
+			{w = 0.08, life = 0.3, chaos = 1.3, segs = 9, rim = rim, glow = glow, core = core})
 	end
 	-- неоновый след по земле, чтобы удар не висел в воздухе
 	local g = groundPoint(base)
-	local ring = flatDisc(g + Vector3.new(0, 0.06, 0), RIM, 2, 0.15, Enum.Material.Neon)
+	local ring = flatDisc(g + Vector3.new(0, 0.06, 0), rim, 2, 0.15, Enum.Material.Neon)
 	TS:Create(ring, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{Size = Vector3.new(0.08, 9, 9), Transparency = 1}):Play()
 	Debris:AddItem(ring, 0.45)
@@ -1020,28 +1103,38 @@ end
 local function waterWaves(pos, color, radius, life)
 	color = color or WATER_MID
 	local g = groundPoint(pos)
-	local puddle = flatDisc(g + Vector3.new(0, 0.05, 0), color, 2.2, 0.55, Enum.Material.Glass)
-	TS:Create(puddle, TweenInfo.new(life * 0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{Size = Vector3.new(0.08, radius * 2.3, radius * 2.3), Transparency = 1}):Play()
+	local basePhase = math.random() * math.pi * 2
+	local puddleD = 1.8 + math.random() * 1.1
+	local puddle = flatDisc(g + Vector3.new(0, 0.05, 0), color, puddleD, 0.5, Enum.Material.Glass)
+	TS:Create(puddle, TweenInfo.new(life * (0.7 + math.random() * 0.45), Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{Size = Vector3.new(0.08, radius * (2.0 + math.random() * 0.7), radius * (1.8 + math.random() * 0.7)),
+			Transparency = 1}):Play()
 	Debris:AddItem(puddle, life + 0.2)
-	-- три круга с разной силой, как от камня
-	local rings = MOBILE and 2 or 3
+	-- каждый прыжок даёт свой набор кругов: случайные фаза, толщина, радиус и задержка
+	local rings = MOBILE and math.random(2, 3) or math.random(3, 5)
 	for w = 1, rings do
-		local st = (w - 1) * 0.11
-		local rr = radius * (1 - (w - 1) * 0.16)
-		local lf = life * (1 - (w - 1) * 0.1)
-		if st <= 0 then
-			waterRipple(g + Vector3.new(0, 0.07 + 0.02 * w, 0), color, rr, lf, {phase = w, thick = 0.05})
+		local st = (w - 1) * (0.05 + math.random() * 0.12)
+		local rr = radius * (0.65 + math.random() * 0.55) * (1 - (w - 1) * 0.08)
+		local lf = life * (0.7 + math.random() * 0.45) * (1 - (w - 1) * 0.06)
+		local phase = basePhase + w * (0.7 + math.random() * 1.5)
+		local thick = 0.025 + math.random() * 0.035
+		local lift = 0.06 + math.random() * 0.05
+		if st <= 0.01 then
+			waterRipple(g + Vector3.new(0, lift, 0), color, rr, lf, {phase = phase, thick = thick})
 		else
 			task.delay(st, function()
 				if activeFx >= S.settings.maxFx then return end
-				waterRipple(g + Vector3.new(0, 0.07 + 0.02 * w, 0), color, rr, lf, {phase = w, thick = 0.05})
+				waterRipple(g + Vector3.new(0, lift, 0), color, rr, lf, {phase = phase, thick = thick})
 			end)
 		end
 	end
-	waterSplash(g + Vector3.new(0, 0.2, 0), color, S.settings.intensity)
-	-- фонтанчик капель по центру
-	waterSplash(pos + Vector3.new(0, 0.4, 0), color, S.settings.intensity * 0.7)
+	-- боковая волна от случайной точки — рисунок не повторяется
+	local side = Vector3.new((math.random() - 0.5) * radius * 1.2, 0, (math.random() - 0.5) * radius * 1.2)
+	waterRipple(g + side + Vector3.new(0, 0.08, 0), color, radius * (0.35 + math.random() * 0.25),
+		life * 0.7, {phase = basePhase + 2.3, thick = 0.03})
+	waterSplash(g + Vector3.new((math.random() - 0.5) * 1.5, 0.2, (math.random() - 0.5) * 1.5),
+		color, S.settings.intensity * (0.8 + math.random() * 0.4))
+	waterSplash(pos + Vector3.new(0, 0.4, 0), color, S.settings.intensity * (0.5 + math.random() * 0.4))
 end
 
 -- лепесток с «порханием»: летит по дуге, качаясь из стороны в сторону
@@ -1254,6 +1347,8 @@ local function sakuraTree(pos, col)
 	petalPile(groundPoint(pos), 3.0, 22, life + 2.4)
 	return model
 end
+local FX = {}
+
 local function doJump(hrp)
 	if not S.jumpFx.on or not hrp then return end
 	local st, def = S.settings, JUMPD[S.jumpFx.selected]
@@ -1261,6 +1356,12 @@ local function doJump(hrp)
 	local pos = hrp.Position - Vector3.new(0, 3, 0)
 	local life = 0.8 * st.life
 	local ground = groundPoint(hrp.Position)
+
+	if FX.jump[def.kind] then
+		local okJump, jumpErr = pcall(FX.jump[def.kind], hrp, lv, pos, ground, st, life, def)
+		if okJump then return end
+		warn("[koiyoki] jump " .. tostring(def.kind) .. ": " .. tostring(jumpErr))
+	end
 
 	if def.kind == "bolts" then
 		boltBurst(hrp, lv)
@@ -1296,6 +1397,226 @@ local function doJump(hrp)
 			math.floor((8 + lv * 2) * st.quality * st.intensity),
 			{speed = 16, size = 0.3, accel = Vector3.new(0, 6, 0), spread = Vector2.new(180, 180)}, 0.55)
 		sparkShards(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 225, 255), 6 + lv, 0.5 * st.life)
+		return
+	end
+
+	if def.kind == "ice" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((14 + lv * 4) * q)
+		burst(pos + Vector3.new(0, 0.9, 0), def.mid, cnt,
+			{speed = 12 * st.intensity, size = 0.55, accel = Vector3.new(0, -18, 0),
+				spread = Vector2.new(55, 75),
+				seq = {ColorSequenceKeypoint.new(0, def.hi), ColorSequenceKeypoint.new(0.5, def.mid),
+					ColorSequenceKeypoint.new(1, def.deep)}}, 0.8 * st.life)
+		burst(ground + Vector3.new(0, 0.45, 0), def.hi, math.floor(cnt * 0.7),
+			{speed = 9 * st.intensity, size = 0.4, accel = Vector3.new(0, -24, 0),
+				spread = Vector2.new(180, 25)}, 0.9 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.2, 0), def.hi, 8 + lv * 2, 0.5 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), def.mid, 2.2 + 0.3 * lv, 0.8 * st.life,
+			{smooth = true, thick = 0.045})
+		flash(pos + Vector3.new(0, 1.2, 0), def.mid, 6 * st.intensity, 0.3 * st.life, 20)
+		return
+	end
+
+	if def.kind == "storm" then
+		boltBurst(hrp, lv, def.rim, def.glow, Color3.fromRGB(240, 250, 255))
+		flash(pos + Vector3.new(0, 2.0, 0), def.hi, 8 * st.intensity, 0.3 * st.life, 28)
+		burst(ground + Vector3.new(0, 0.4, 0), def.mid, math.floor((14 + lv * 4) * st.quality * st.intensity),
+			{speed = 12 * st.intensity, size = 0.5, accel = Vector3.new(0, -20, 0),
+				spread = Vector2.new(180, 20)}, 0.75 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), def.hi, 2.4 + 0.3 * lv, 0.7 * st.life,
+			{smooth = true, thick = 0.05})
+		return
+	end
+
+	if def.kind == "plasma" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((15 + lv * 4) * q)
+		burst(pos + Vector3.new(0, 1.0, 0), def.hi, cnt,
+			{speed = 16 * st.intensity, size = 0.5, accel = Vector3.new(0, -10, 0),
+				spread = Vector2.new(180, 180),
+				seq = {ColorSequenceKeypoint.new(0, def.hi), ColorSequenceKeypoint.new(0.45, def.mid),
+					ColorSequenceKeypoint.new(1, def.deep)}}, 0.75 * st.life)
+		burst(pos + Vector3.new(0, 0.4, 0), def.mid, math.floor(cnt * 0.8),
+			{speed = 9 * st.intensity, size = 0.7, accel = Vector3.new(0, 5, 0),
+				spread = Vector2.new(180, 90)}, 1.0 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.2, 0), def.hi, 8 + lv * 2, 0.55 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), def.mid, 2.0 + 0.25 * lv, 0.8 * st.life,
+			{smooth = true, thick = 0.04})
+		flash(pos + Vector3.new(0, 1.2, 0), def.mid, 7 * st.intensity, 0.35 * st.life, 22)
+		return
+	end
+
+	if def.kind == "leaf" then
+		local q = st.quality * st.intensity
+		local cnt = math.clamp(math.floor((14 + lv * 5) * q), 0, MOBILE and 26 or 60)
+		for i = 1, cnt do
+			local ang = math.random() * math.pi * 2
+			local sp = 2.8 * st.intensity
+			petal(pos + Vector3.new((math.random() - 0.5) * 1.3, math.random() * 1.1, (math.random() - 0.5) * 1.3),
+				(i % 2 == 0) and def.hi or def.mid,
+				Vector3.new(math.cos(ang) * sp * (0.5 + math.random() * 0.8), 2.2 + math.random() * 2.0,
+					math.sin(ang) * sp * (0.5 + math.random() * 0.8)), {life = 1.5, fall = 3.2})
+		end
+		sparkShards(pos + Vector3.new(0, 1.2, 0), def.hi, 8 + lv, 0.5 * st.life)
+		burst(ground + Vector3.new(0, 0.4, 0), def.mid, math.floor(14 * q),
+			{speed = 7 * st.intensity, size = 0.35, accel = Vector3.new(0, 5, 0),
+				spread = Vector2.new(180, 30)}, 0.9 * st.life)
+		flash(pos + Vector3.new(0, 1.0, 0), def.mid, 5 * st.intensity, 0.35 * st.life, 18)
+		return
+	end
+
+	if def.kind == "bubbles" then
+		local q = st.quality * st.intensity
+		local cnt = math.clamp(math.floor(8 * q) + 4, 4, 14)
+		for i = 1, cnt do
+			local p = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+				CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Glass,
+				Color = def.hi, Transparency = 0.35 + math.random() * 0.2,
+				Size = Vector3.one * (0.22 + math.random() * 0.3),
+				Position = pos + Vector3.new((math.random() - 0.5) * 3.0, math.random() * 1.8,
+					(math.random() - 0.5) * 3.0)}, workspace)
+			TS:Create(p, TweenInfo.new(0.8 * st.life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{Position = p.Position + Vector3.new((math.random() - 0.5) * 1.2, 4 + math.random() * 4,
+					(math.random() - 0.5) * 1.2), Transparency = 1,
+					Size = p.Size * 1.4}):Play()
+			Debris:AddItem(p, 0.9 * st.life)
+		end
+		burst(pos + Vector3.new(0, 0.8, 0), def.mid, math.floor((14 + lv * 3) * q),
+			{speed = 8 * st.intensity, size = 0.55, accel = Vector3.new(0, 8, 0),
+				spread = Vector2.new(180, 180)}, 1.0 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), def.mid, 2.0 + 0.25 * lv, 0.85 * st.life,
+			{smooth = true, thick = 0.04})
+		flash(pos + Vector3.new(0, 1.0, 0), def.hi, 5 * st.intensity, 0.3 * st.life, 18)
+		return
+	end
+
+	if def.kind == "blood" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((14 + lv * 4) * q)
+		burst(pos + Vector3.new(0, 0.9, 0), def.mid, cnt,
+			{speed = 14 * st.intensity, size = 0.5, accel = Vector3.new(0, -16, 0),
+				spread = Vector2.new(70, 80),
+				seq = {ColorSequenceKeypoint.new(0, def.hi), ColorSequenceKeypoint.new(0.5, def.mid),
+					ColorSequenceKeypoint.new(1, def.deep)}}, 0.8 * st.life)
+		burst(ground + Vector3.new(0, 0.35, 0), def.mid, math.floor(cnt * 0.7),
+			{speed = 10 * st.intensity, size = 0.4, accel = Vector3.new(0, -18, 0),
+				spread = Vector2.new(180, 20)}, 1.0 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.0, 0), def.hi, 6 + lv, 0.5 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), def.mid, 2.1 + 0.25 * lv, 0.8 * st.life,
+			{smooth = true, thick = 0.04})
+		flash(pos + Vector3.new(0, 1.0, 0), def.mid, 6 * st.intensity, 0.3 * st.life, 20)
+		return
+	end
+
+	if def.kind == "shadow" then
+		local q = st.quality * st.intensity
+		burst(pos + Vector3.new(0, 0.8, 0), def.deep, math.floor((16 + lv * 4) * q),
+			{tex = "rbxasset://textures/particles/smoke_main.dds", speed = 6 * st.intensity,
+				size = 1.5, accel = Vector3.new(0, 5, 0), spread = Vector2.new(180, 30), light = 0.05},
+			1.1 * st.life)
+		burst(pos + Vector3.new(0, 1.2, 0), def.hi, math.floor((9 + lv * 2) * q),
+			{speed = 8 * st.intensity, size = 0.45, accel = Vector3.new(0, 3, 0),
+				spread = Vector2.new(180, 180)}, 0.75 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.3, 0), def.mid, 5 + lv, 0.55 * st.life)
+		flash(pos + Vector3.new(0, 1.1, 0), def.mid, 4 * st.intensity, 0.35 * st.life, 16)
+		return
+	end
+
+	if def.kind == "meteor" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((14 + lv * 4) * q)
+		burst(pos + Vector3.new(0, 1.0, 0), def.mid, cnt,
+			{speed = 18 * st.intensity, size = 0.8, accel = Vector3.new(0, -22, 0),
+				spread = Vector2.new(55, 70),
+				seq = {ColorSequenceKeypoint.new(0, def.hi), ColorSequenceKeypoint.new(0.5, def.mid),
+					ColorSequenceKeypoint.new(1, def.deep)}}, 0.8 * st.life)
+		burst(ground + Vector3.new(0, 0.4, 0), def.hi, math.floor(cnt * 0.6),
+			{speed = 12 * st.intensity, size = 0.45, accel = Vector3.new(0, -24, 0),
+				spread = Vector2.new(180, 25)}, 0.9 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.0, 0), def.hi, 8 + lv * 2, 0.5 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), def.mid, 2.3 + 0.3 * lv, 0.75 * st.life,
+			{smooth = true, thick = 0.045})
+		flash(pos + Vector3.new(0, 1.2, 0), def.mid, 7 * st.intensity, 0.3 * st.life, 22)
+		return
+	end
+
+	if def.kind == "aurora" then
+		local q = st.quality * st.intensity
+		for w = 1, MOBILE and 2 or 3 do
+			task.delay((w - 1) * 0.08, function()
+				if activeFx >= st.maxFx then return end
+				waterRipple(ground + Vector3.new(0, 0.06 * w, 0), (w % 2 == 0) and def.mid or def.deep,
+					2.3 + 0.35 * lv + (w - 1) * 0.5, 0.95 * st.life - (w - 1) * 0.08,
+					{smooth = true, thick = 0.035, phase = w})
+			end)
+		end
+		burst(pos + Vector3.new(0, 1.0, 0), def.mid, math.floor((12 + lv * 4) * q),
+			{speed = 9 * st.intensity, size = 0.6, accel = Vector3.new(0, 8, 0),
+				spread = Vector2.new(180, 120),
+				seq = {ColorSequenceKeypoint.new(0, def.hi), ColorSequenceKeypoint.new(0.5, def.mid),
+					ColorSequenceKeypoint.new(1, def.deep)}}, 1.0 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.2, 0), def.hi, 7 + lv, 0.6 * st.life)
+		flash(pos + Vector3.new(0, 1.2, 0), def.mid, 5 * st.intensity, 0.4 * st.life, 20)
+		return
+	end
+
+	if def.kind == "rainbow" then
+		local q = st.quality * st.intensity
+		for i = 1, #def.colors do
+			local col = def.colors[i]
+			burst(pos + Vector3.new(0, 0.9, 0), col, math.floor(6 * q),
+				{speed = 14 * st.intensity, size = 0.5, accel = Vector3.new(0, -10, 0),
+					spread = Vector2.new(180, 180)}, 0.7 * st.life)
+		end
+		for i = 1, 6 + lv do
+			sparkShards(pos + Vector3.new(0, 1.1, 0), def.colors[math.random(#def.colors)], 1, 0.5 * st.life)
+		end
+		waterRipple(ground + Vector3.new(0, 0.06, 0), Color3.fromRGB(255, 255, 255), 2.4 + 0.3 * lv,
+			0.85 * st.life, {smooth = true, thick = 0.04})
+		flash(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 255, 255), 6 * st.intensity, 0.35 * st.life, 24)
+		return
+	end
+
+	if def.kind == "cyber" then
+		local q = st.quality * st.intensity
+		local cnt = math.floor((14 + lv * 4) * q)
+		burst(pos + Vector3.new(0, 1.0, 0), def.mid, cnt,
+			{speed = 15 * st.intensity, size = 0.4, accel = Vector3.new(0, 0, 0),
+				spread = Vector2.new(180, 180)}, 0.6 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.2, 0), def.hi, 9 + lv * 2, 0.45 * st.life)
+		local ring = flatDisc(ground + Vector3.new(0, 0.07, 0), def.mid, 2.8, 0.1, Enum.Material.Neon)
+		TS:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{Size = Vector3.new(0.08, 8, 8), Transparency = 1}):Play()
+		Debris:AddItem(ring, 0.6)
+		flash(pos + Vector3.new(0, 1.2, 0), def.mid, 6 * st.intensity, 0.25 * st.life, 20)
+		return
+	end
+
+	if def.kind == "confetti" then
+		local q = st.quality * st.intensity
+		for i = 1, #def.colors do
+			burst(pos + Vector3.new(0, 0.8, 0), def.colors[i], math.floor(5 * q),
+				{speed = 15 * st.intensity, size = 0.45, accel = Vector3.new(0, -12, 0),
+					spread = Vector2.new(180, 180)}, 0.8 * st.life)
+		end
+		for i = 1, 8 + lv do
+			sparkShards(pos + Vector3.new(0, 1.2, 0), def.colors[math.random(#def.colors)], 1, 0.55 * st.life)
+		end
+		flash(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(255, 255, 255), 5 * st.intensity, 0.3 * st.life, 18)
+		return
+	end
+
+	if def.kind == "royal" then
+		local q = st.quality * st.intensity
+		burst(pos + Vector3.new(0, 0.7, 0), def.hi, math.floor((12 + lv * 3) * q),
+			{speed = 5 * st.intensity, size = 0.35, accel = Vector3.new(0, 3, 0),
+				spread = Vector2.new(180, 180)}, 1.2 * st.life)
+		burst(ground + Vector3.new(0, 0.3, 0), def.mid, math.floor(8 * q),
+			{speed = 3 * st.intensity, size = 0.3, accel = Vector3.new(0, 2, 0),
+				spread = Vector2.new(180, 40)}, 1.3 * st.life)
+		sparkShards(pos + Vector3.new(0, 1.0, 0), def.hi, 5 + lv, 0.6 * st.life)
+		flash(pos + Vector3.new(0, 0.9, 0), def.mid, 4 * st.intensity, 0.35 * st.life, 16)
 		return
 	end
 
@@ -1461,6 +1782,22 @@ local function auraLight(hrp, color, brightness, range)
 	return l
 end
 
+local function auraEmitter(parent, seq, rate, speed, accel, size, lifeScale)
+	local em = new("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Color = seq, LightEmission = 1, Rate = math.min(MOBILE and 90 or 180, rate),
+		Lifetime = NumberRange.new(0.55 * lifeScale, 1.15 * lifeScale),
+		Speed = NumberRange.new(speed * 0.3, speed),
+		SpreadAngle = Vector2.new(180, 180), Acceleration = accel,
+		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, size),
+			NumberSequenceKeypoint.new(1, 0)}),
+		Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.12),
+			NumberSequenceKeypoint.new(0.7, 0.45), NumberSequenceKeypoint.new(1, 1)}),
+		Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-100, 100)}, parent)
+	auraExtra[#auraExtra + 1] = em
+	return em
+end
+
 local function auraPulse(light, base, spread)
 	local my = auraTok
 	task.spawn(function()
@@ -1470,6 +1807,953 @@ local function auraPulse(light, base, spread)
 			task.wait(0.07 + math.random() * 0.09)
 		end
 	end)
+end
+
+function FX.soapBubble(pos, life, color)
+	local r = 0.24 + math.random() * 0.38
+	local palette = {Color3.fromRGB(255, 180, 220), Color3.fromRGB(180, 230, 255),
+		Color3.fromRGB(210, 255, 190), Color3.fromRGB(255, 240, 170), Color3.fromRGB(220, 190, 255)}
+	local b = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Glass,
+		Color = color or palette[math.random(#palette)], Transparency = 0.18, Reflectance = 0.22,
+		Size = Vector3.one * r, Position = pos}, workspace)
+	new("ParticleEmitter", {Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(255, 255, 255)), LightEmission = 0.7,
+		Rate = 2, Lifetime = NumberRange.new(0.2, 0.5), Speed = NumberRange.new(0.05, 0.25),
+		Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0)}),
+		Transparency = NumberSequence.new(0.35, 1)}, b)
+	TS:Create(b, TweenInfo.new(life, Enum.EasingStyle.Sine, Enum.EasingDirection.Out),
+		{Position = pos + Vector3.new((math.random() - 0.5) * 1.6, 4.5 + math.random() * 4,
+			(math.random() - 0.5) * 1.6), Transparency = 1, Size = Vector3.one * (r * 1.25)}):Play()
+	Debris:AddItem(b, life + 0.1)
+	return b
+end
+
+function FX.leafPile(center, radius, count, life)
+	local model = new("Model", {Name = "KoiyokiLeafPile"}, workspace)
+	model.WorldPivot = CFrame.new(center)
+	local greens = {Color3.fromRGB(90, 200, 80), Color3.fromRGB(140, 230, 95),
+		Color3.fromRGB(55, 160, 65), Color3.fromRGB(190, 225, 110)}
+	for i = 1, count do
+		local ang = math.random() * math.pi * 2
+		local dist = math.sqrt(math.random()) * radius
+		local s = 0.18 + math.random() * 0.22
+		new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.SmoothPlastic,
+			Color = greens[math.random(#greens)], Size = Vector3.new(s, 0.035, s * 0.55),
+			CFrame = CFrame.new(center + Vector3.new(math.cos(ang) * dist, 0.03 + math.random() * 0.04,
+				math.sin(ang) * dist)) * CFrame.Angles(math.random() * 0.5, math.random() * 6,
+				math.random() * 0.5)}, model)
+	end
+	task.delay(life, function()
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then TS:Create(d, TweenInfo.new(0.9), {Transparency = 1}):Play() end
+		end
+		Debris:AddItem(model, 1.1)
+	end)
+	return model
+end
+
+function FX.plasmaRing(color, radius, segments, thickness)
+	local model = new("Model", {Name = "KoiyokiPlasmaRing"}, workspace)
+	model.WorldPivot = CFrame.new()
+	local center = Vector3.zero
+	for i = 1, segments do
+		local a1 = (i - 1) / segments * math.pi * 2
+		local a2 = i / segments * math.pi * 2
+		local p1 = Vector3.new(math.cos(a1) * radius, 0, math.sin(a1) * radius)
+		local p2 = Vector3.new(math.cos(a2) * radius, 0, math.sin(a2) * radius)
+		local seg = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.Neon, Color = color, Transparency = 0.32,
+			Size = Vector3.new(thickness, thickness, (p2 - p1).Magnitude * 1.15),
+			CFrame = CFrame.lookAt(center + (p1 + p2) * 0.5, center + p2)}, model)
+		if i == 1 then
+			new("PointLight", {Color = color, Brightness = 0.7, Range = 7}, seg)
+		end
+	end
+	return model
+end
+
+function FX.meteorRock(pos, scale, life)
+	local rock = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Slate,
+		Color = Color3.fromRGB(55, 38, 30), Size = Vector3.one * scale,
+		CFrame = CFrame.new(pos) * CFrame.Angles(math.random() * 6, math.random() * 6, math.random() * 6)},
+		workspace)
+	new("ParticleEmitter", {Texture = "rbxasset://textures/particles/fire_main.dds",
+		Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 230, 150)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 100, 30)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 20, 0))}),
+		LightEmission = 1, Rate = 18, Lifetime = NumberRange.new(0.25, 0.6),
+		Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(25, 360),
+		Acceleration = Vector3.new(0, 7, 0), Size = NumberSequence.new(0.6, 0),
+		Transparency = NumberSequence.new(0.1, 1)}, rock)
+	local ta = new("Attachment", {Position = Vector3.new(0, 0, scale * 0.4)}, rock)
+	local tb = new("Attachment", {Position = Vector3.new(0, 0, -scale * 0.4)}, rock)
+	new("Trail", {Attachment0 = ta, Attachment1 = tb, Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 235, 160)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 110, 30)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 20, 0))}),
+		Lifetime = 0.45, MinLength = 0.05, FaceCamera = true, LightEmission = 1,
+		WidthScale = NumberSequence.new({NumberSequenceKeypoint.new(0, 1.4),
+			NumberSequenceKeypoint.new(1, 0)}),
+		Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.1),
+			NumberSequenceKeypoint.new(1, 1)})}, rock)
+	new("PointLight", {Color = Color3.fromRGB(255, 120, 50), Brightness = 2, Range = 9}, rock)
+	if life then Debris:AddItem(rock, life) end
+	return rock
+end
+
+function FX.spawnMeteor(center)
+	local g = groundPoint(center, 35)
+	local off = Vector3.new((math.random() - 0.5) * 12, 0, (math.random() - 0.5) * 12)
+	local target = g + off + Vector3.new(0, 0.5, 0)
+	local start = target + Vector3.new((math.random() - 0.5) * 8, 19 + math.random() * 12,
+		(math.random() - 0.5) * 8)
+	local rock = FX.meteorRock(start, 0.5 + math.random() * 0.6)
+	TS:Create(rock, TweenInfo.new(0.9 + math.random() * 0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{Position = target}):Play()
+	task.delay(1.15, function()
+		if not rock.Parent then return end
+		local p = rock.Position
+		rock:Destroy()
+		burst(p + Vector3.new(0, 0.5, 0), Color3.fromRGB(255, 120, 40),
+			math.floor(22 * S.settings.quality * S.settings.intensity),
+			{speed = 13, size = 0.9, accel = Vector3.new(0, -18, 0),
+				spread = Vector2.new(180, 30)}, 0.75)
+		waterRipple(p + Vector3.new(0, 0.06, 0), Color3.fromRGB(255, 110, 30), 2.2, 0.6,
+			{smooth = true, thick = 0.05})
+		flash(p + Vector3.new(0, 0.6, 0), Color3.fromRGB(255, 120, 40), 5, 0.25, 16)
+	end)
+end
+
+function FX.crownModel(scale, life)
+	scale = scale or 1
+	local model = new("Model", {Name = "KoiyokiCrown"}, workspace)
+	model.WorldPivot = CFrame.new()
+	local root = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1, CFrame = CFrame.new()}, model)
+	local gold = Color3.fromRGB(255, 205, 80)
+	local goldHi = Color3.fromRGB(255, 242, 175)
+	local gem = Color3.fromRGB(255, 55, 95)
+	local radius = 0.58 * scale
+	local band = {}
+	for i = 1, 8 do
+		local a = (i - 1) / 8 * math.pi * 2
+		local p = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.SmoothPlastic, Color = gold,
+			Size = Vector3.new(0.18 * scale, 0.22 * scale, 0.12 * scale),
+			CFrame = CFrame.new(math.cos(a) * radius, 0, math.sin(a) * radius)
+				* CFrame.Angles(0, -a, 0)}, model)
+		table.insert(band, p)
+	end
+	for i = 1, 5 do
+		local a = (i - 1) / 5 * math.pi * 2
+		new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.Neon, Color = goldHi,
+			Size = Vector3.new(0.12 * scale, 0.48 * scale, 0.12 * scale),
+			CFrame = CFrame.new(math.cos(a) * radius, 0.32 * scale, math.sin(a) * radius)
+				* CFrame.Angles(math.sin(a) * 0.12, -a, math.cos(a) * 0.12)}, model)
+		new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Neon,
+			Color = goldHi, Size = Vector3.one * (0.13 * scale),
+			Position = Vector3.new(math.cos(a) * radius, 0.57 * scale, math.sin(a) * radius)}, model)
+	end
+	new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Neon,
+		Color = gem, Size = Vector3.one * (0.17 * scale),
+		Position = Vector3.new(0, 0.02, -radius - 0.08 * scale)}, model)
+	model.PrimaryPart = root
+	if life then Debris:AddItem(model, life) end
+	return model
+end
+
+function FX.makeCyberClone(ch, color)
+	if not ch then return nil end
+	local source = S.skinModel
+	if not source or not source.Parent or not source:IsA("Model") then source = ch end
+	source.Archivable = true
+	local c = source:Clone()
+	if not c then return nil end
+	c.Name = "KOI_CYBER"
+	for _, d in c:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			d.CastShadow = false
+			d.LocalTransparencyModifier = 0
+			d.Material = Enum.Material.Neon
+			d.Color = color
+			d.Transparency = 0.32
+		elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("ParticleEmitter")
+			or d:IsA("Trail") or d:IsA("Beam") or d:IsA("PointLight") or d:IsA("Highlight") then
+			d:Destroy()
+		end
+	end
+	local hum = c:FindFirstChildOfClass("Humanoid")
+	if hum then hum:Destroy() end
+	c.PrimaryPart = c:FindFirstChild("HumanoidRootPart") or c:FindFirstChildWhichIsA("BasePart")
+	c.Parent = workspace
+	c:SetAttribute("KOI_CYBER", true)
+	new("Highlight", {Adornee = c, FillColor = color, FillTransparency = 0.76,
+		OutlineColor = color, OutlineTransparency = 0.1,
+		DepthMode = Enum.HighlightDepthMode.AlwaysOnTop}, c)
+	return c
+end
+
+function FX.tempBeam(a, b, color, width, curve, life)
+	local p0 = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		Transparency = 1, Size = Vector3.one * 0.1, Position = a}, workspace)
+	local p1 = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		Transparency = 1, Size = Vector3.one * 0.1, Position = b}, workspace)
+	local a0 = new("Attachment", {Position = Vector3.zero}, p0)
+	local a1 = new("Attachment", {Position = Vector3.zero}, p1)
+	local beam = new("Beam", {Attachment0 = a0, Attachment1 = a1, Color = ColorSequence.new(color),
+		Width0 = width, Width1 = width * 0.18, CurveSize0 = curve, CurveSize1 = -curve,
+		LightEmission = 1, FaceCamera = true, Segments = 8,
+		Transparency = NumberSequence.new(0.15)}, p0)
+	Debris:AddItem(p0, life)
+	Debris:AddItem(p1, life)
+	return beam
+end
+
+function FX.auroraRibbon(color, width, length, phase)
+	local model = new("Model", {Name = "KoiyokiAurora"}, workspace)
+	model.WorldPivot = CFrame.new()
+	local first
+	local segs = 12
+	local pts = {}
+	for i = 0, segs do
+		local x = -length * 0.5 + length * (i / segs)
+		local y = math.sin(x * 0.9 + phase) * 0.5 + math.sin(x * 2.15 + phase * 1.7) * 0.18
+		local z = math.sin(x * 0.55 + phase) * 0.35
+		pts[i + 1] = Vector3.new(x, y, z)
+	end
+	for i = 1, #pts - 1 do
+		local p1, p2 = pts[i], pts[i + 1]
+		local len = (p2 - p1).Magnitude
+		if len > 0.03 then
+			for layer = 1, 2 do
+				local w = width * (layer == 1 and 1 or 0.42)
+				local off = (layer == 1) and 0 or 0.16
+				local part = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+					CastShadow = false, Material = Enum.Material.Neon, Color = color,
+					Transparency = (layer == 1) and 0.32 or 0.68,
+					Size = Vector3.new(w, 0.06, len * 1.25),
+					CFrame = CFrame.lookAt(p1 + Vector3.new(0, off, 0), p2 + Vector3.new(0, off, 0))}, model)
+				first = first or part
+			end
+		end
+	end
+	model.PrimaryPart = first
+	return model
+end
+
+function FX.rainbowArc(radius, thickness)
+	local model = new("Model", {Name = "KoiyokiRainbowArc"}, workspace)
+	model.WorldPivot = CFrame.new()
+	local first
+	local cols = {Color3.fromRGB(255, 80, 80), Color3.fromRGB(255, 170, 60), Color3.fromRGB(255, 235, 90),
+		Color3.fromRGB(90, 225, 120), Color3.fromRGB(80, 190, 255), Color3.fromRGB(150, 110, 255)}
+	local segs = 8
+	for band = 1, #cols do
+		local r = radius - band * 0.23
+		for s = 1, segs do
+			local a1 = math.pi * (s - 1) / segs
+			local a2 = math.pi * s / segs
+			local p1 = Vector3.new(math.cos(a1) * r, math.sin(a1) * r, 0)
+			local p2 = Vector3.new(math.cos(a2) * r, math.sin(a2) * r, 0)
+			local len = (p2 - p1).Magnitude
+			local part = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+				CastShadow = false, Material = Enum.Material.Neon, Color = cols[band],
+				Transparency = 0.28, Size = Vector3.new(thickness, thickness, len * 1.08),
+				CFrame = CFrame.lookAt(p1, p2)}, model)
+			first = first or part
+		end
+	end
+	model.PrimaryPart = first
+	return model
+end
+
+function FX.auroraCloud(color, size)
+	local p = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Neon,
+		Color = color, Transparency = 0.82, Size = size}, workspace)
+	new("ParticleEmitter", {Texture = "rbxasset://textures/particles/smoke_main.dds",
+		Color = ColorSequence.new({ColorSequenceKeypoint.new(0, color),
+			ColorSequenceKeypoint.new(0.55, color:Lerp(Color3.fromRGB(255, 255, 255), 0.25)),
+			ColorSequenceKeypoint.new(1, color)}),
+		LightEmission = 0.7, Rate = 9, Lifetime = NumberRange.new(1.2, 2.4),
+		Speed = NumberRange.new(0.1, 0.7), SpreadAngle = Vector2.new(180, 180),
+		Acceleration = Vector3.new(0, 0.25, 0), Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(0.5, 1.0),
+			NumberSequenceKeypoint.new(1, 0)}),
+		Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 0.55),
+			NumberSequenceKeypoint.new(0.55, 0.7), NumberSequenceKeypoint.new(1, 1)})}, p)
+	new("PointLight", {Color = color, Brightness = 0.35, Range = 8}, p)
+	return p
+end
+
+function FX.bloodStain(center, size, life)
+	size = size or 1
+	local n, sig
+	for attempt = 1, 5 do
+		n = math.random(3, 5)
+		sig = string.format("%d:%d:%d:%d", n, math.floor(size * 100),
+			math.floor((0.3 + math.random() * 0.6) * 100), math.floor(math.random() * 360))
+		if sig ~= FX.lastBloodShape then break end
+	end
+	FX.lastBloodShape = sig
+	local model = new("Model", {Name = "KoiyokiBlood"}, workspace)
+	model.WorldPivot = CFrame.new(center)
+	for i = 1, n do
+		local w = (0.28 + math.random() * 0.55) * size
+		local d = (0.35 + math.random() * 0.75) * size
+		local ang = math.random() * math.pi * 2
+		local off = Vector3.new((math.random() - 0.5) * 1.4 * size, 0,
+			(math.random() - 0.5) * 1.4 * size)
+		new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.SmoothPlastic,
+			Color = (i % 2 == 0) and Color3.fromRGB(180, 10, 30) or Color3.fromRGB(105, 0, 18),
+			Transparency = 0.12, Size = Vector3.new(w, 0.028, d),
+			CFrame = CFrame.new(center + off + Vector3.new(0, 0.025 + i * 0.002, 0))
+				* CFrame.Angles(0, ang, 0)}, model)
+	end
+	for i = 1, math.random(2, 4) do
+		local len = (0.45 + math.random() * 0.95) * size
+		local ang = math.random() * math.pi * 2
+		local off = Vector3.new((math.random() - 0.5) * 1.8 * size, 0,
+			(math.random() - 0.5) * 1.8 * size)
+		new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.SmoothPlastic,
+			Color = Color3.fromRGB(125, 0, 20), Transparency = 0.16,
+			Size = Vector3.new(0.09 * size, 0.025, len),
+			CFrame = CFrame.new(center + off + Vector3.new(0, 0.03, 0))
+				* CFrame.Angles(0, ang, 0)}, model)
+	end
+	task.delay(life or 2.2, function()
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then TS:Create(d, TweenInfo.new(0.7), {Transparency = 1}):Play() end
+		end
+		Debris:AddItem(model, 0.8)
+	end)
+	return model
+end
+
+function FX.goldCoin(pos, size, life)
+	size = size or 0.45
+	local coin = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+		CastShadow = false, Shape = Enum.PartType.Cylinder, Material = Enum.Material.Neon,
+		Color = Color3.fromRGB(255, 215, 70), Size = Vector3.new(0.07, size, size),
+		CFrame = CFrame.new(pos) * CFrame.Angles(0, math.random() * math.pi * 2, math.pi / 2)}, workspace)
+	if life then Debris:AddItem(coin, life) end
+	return coin
+end
+
+FX.jump = {}
+FX.aura = {}
+
+function FX.jump.plasma(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	local cols = {Color3.fromRGB(255, 70, 70), Color3.fromRGB(70, 255, 120), Color3.fromRGB(70, 130, 255)}
+	for i = 1, 3 do
+		burst(pos + Vector3.new(0, 1.0, 0), cols[i], math.floor((11 + lv * 2) * q),
+			{speed = 15 * st.intensity, size = 0.48, accel = Vector3.new(0, -9, 0),
+				spread = Vector2.new(180, 180)}, 0.7 * st.life)
+		waterRipple(ground + Vector3.new(0, 0.06, 0), cols[i],
+			1.5 + 0.18 * lv + i * 0.32, 0.8 * st.life, {smooth = true, thick = 0.04})
+	end
+	sparkShards(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 255, 255), 7 + lv, 0.5 * st.life)
+	flash(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 255, 255), 7 * st.intensity, 0.3 * st.life, 22)
+end
+
+function FX.jump.leaf(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	local cnt = math.clamp(math.floor((20 + lv * 6) * q), 0, MOBILE and 34 or 70)
+	for i = 1, cnt do
+		local ang = math.random() * math.pi * 2
+		local sp = 3.2 * st.intensity
+		petal(pos + Vector3.new((math.random() - 0.5) * 1.8, math.random() * 1.4, (math.random() - 0.5) * 1.8),
+			(i % 2 == 0) and def.hi or def.mid,
+			Vector3.new(math.cos(ang) * sp * (0.5 + math.random() * 0.8), 2.3 + math.random() * 2.2,
+				math.sin(ang) * sp * (0.5 + math.random() * 0.8)), {life = 1.6, fall = 3.0})
+	end
+	for i = 1, MOBILE and 3 or 5 do
+		local off = Vector3.new((math.random() - 0.5) * 11, 0, (math.random() - 0.5) * 11)
+		FX.leafPile(ground + off + Vector3.new(0, 0.03, 0), 3.0 + math.random() * 2.0,
+			math.floor((14 + lv * 2) * q), 3.8)
+	end
+	burst(ground + Vector3.new(0, 0.3, 0), def.mid, math.floor(12 * q),
+		{speed = 7 * st.intensity, size = 0.3, accel = Vector3.new(0, 3, 0),
+			spread = Vector2.new(180, 30)}, 0.8 * st.life)
+	flash(pos + Vector3.new(0, 1.0, 0), def.mid, 4 * st.intensity, 0.3 * st.life, 16)
+end
+
+function FX.jump.bubbles(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	for i = 1, math.clamp(math.floor(10 * q) + 4, 5, 16) do
+		FX.soapBubble(pos + Vector3.new((math.random() - 0.5) * 3.2, math.random() * 2.0,
+			(math.random() - 0.5) * 3.2), 1.2 + math.random() * 0.9)
+	end
+	burst(pos + Vector3.new(0, 0.6, 0), Color3.fromRGB(210, 245, 255), math.floor((10 + lv * 2) * q),
+		{speed = 6 * st.intensity, size = 0.45, accel = Vector3.new(0, 5, 0),
+			spread = Vector2.new(180, 180)}, 1.0 * st.life)
+	waterRipple(ground + Vector3.new(0, 0.06, 0), Color3.fromRGB(150, 230, 255),
+		2.0 + 0.2 * lv, 0.8 * st.life, {smooth = true, thick = 0.035})
+	flash(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(210, 245, 255), 4 * st.intensity, 0.3 * st.life, 16)
+end
+
+function FX.jump.blood(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	local mid = Color3.fromRGB(180, 10, 30)
+	for i = 1, 5 + math.floor(lv / 2) do
+		local off = Vector3.new((math.random() - 0.5) * 6, 0, (math.random() - 0.5) * 6)
+		FX.bloodStain(ground + off, 0.65 + math.random() * 0.7, 2.0 + math.random() * 0.9)
+	end
+	burst(pos + Vector3.new(0, 0.8, 0), mid, math.floor((12 + lv * 3) * q),
+		{speed = 10 * st.intensity, size = 0.45, accel = Vector3.new(0, -24, 0),
+			spread = Vector2.new(60, 60)}, 0.8 * st.life)
+	sparkShards(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(255, 70, 80), 6 + lv, 0.45 * st.life)
+	flash(pos + Vector3.new(0, 0.8, 0), Color3.fromRGB(130, 0, 20), 3 * st.intensity, 0.25 * st.life, 12)
+end
+
+function FX.jump.shadow(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	burst(pos + Vector3.new(0, 0.8, 0), Color3.fromRGB(20, 8, 28), math.floor((18 + lv * 4) * q),
+		{tex = "rbxasset://textures/particles/smoke_main.dds", speed = 5 * st.intensity,
+			size = 1.4, accel = Vector3.new(0, 3, 0), spread = Vector2.new(180, 30), light = 0.02},
+		1.1 * st.life)
+	burst(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(130, 100, 180), math.floor((8 + lv * 2) * q),
+		{speed = 7 * st.intensity, size = 0.4, accel = Vector3.new(0, 2, 0),
+			spread = Vector2.new(180, 180)}, 0.7 * st.life)
+	flash(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(60, 40, 100), 2, 0.3 * st.life, 12)
+end
+
+function FX.jump.meteor(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	local rock = FX.meteorRock(ground + Vector3.new(0, -0.35, 0), 1.5 + 0.12 * lv, 2.8 * st.life)
+	local rp = rock.Position
+	for i = 1, 7 do
+		local a = math.random() * math.pi * 2
+		local d = 0.25 + math.random() * 0.55
+		local dent = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.Slate,
+			Color = Color3.fromRGB(28, 18, 14), Size = Vector3.one * (0.16 + math.random() * 0.24),
+			Position = rp + Vector3.new(math.cos(a) * d, (math.random() - 0.2) * 0.8, math.sin(a) * d)},
+			workspace)
+		Debris:AddItem(dent, 2.8 * st.life)
+	end
+	for i = 1, 6 do
+		local a = math.random() * math.pi * 2
+		local flame = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			Transparency = 1, Size = Vector3.one * 0.2,
+			Position = rp + Vector3.new(math.cos(a) * (0.5 + math.random() * 0.9), 0.15,
+				math.sin(a) * (0.5 + math.random() * 0.9))}, workspace)
+		new("ParticleEmitter", {Texture = "rbxasset://textures/particles/fire_main.dds",
+			Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 235, 160)),
+				ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 110, 30)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 20, 0))}),
+			LightEmission = 1, Rate = 12 + lv * 2, Lifetime = NumberRange.new(0.3, 0.9),
+			Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(25, 360),
+			Acceleration = Vector3.new(0, 8, 0), Size = NumberSequence.new(0.9, 0),
+			Transparency = NumberSequence.new(0.1, 1)}, flame)
+		Debris:AddItem(flame, 1.4 * st.life)
+	end
+	for i = 1, 5 do
+		local a = math.random() * math.pi * 2
+		local len = 0.7 + math.random() * 1.1
+		local crack = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 80, 20),
+			Size = Vector3.new(0.06, 0.02, len), CFrame = CFrame.lookAt(rp + Vector3.new(0, 0.04, 0),
+				rp + Vector3.new(math.cos(a) * len, 0.04, math.sin(a) * len))}, workspace)
+		TS:Create(crack, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{Transparency = 1}):Play()
+		Debris:AddItem(crack, 1.0)
+	end
+	burst(ground + Vector3.new(0, 0.5, 0), Color3.fromRGB(255, 120, 40), math.floor((16 + lv * 3) * q),
+		{speed = 12 * st.intensity, size = 0.9, accel = Vector3.new(0, -18, 0),
+			spread = Vector2.new(180, 25)}, 0.8 * st.life)
+	sparkShards(ground + Vector3.new(0, 0.5, 0), Color3.fromRGB(255, 210, 100), 8 + lv, 0.55 * st.life)
+	flash(ground + Vector3.new(0, 0.8, 0), Color3.fromRGB(255, 110, 40), 7 * st.intensity, 0.3 * st.life, 20)
+end
+
+function FX.jump.aurora(hrp, lv, pos, ground, st, life, def)
+	local cols = {Color3.fromRGB(90, 255, 170), Color3.fromRGB(70, 210, 255), Color3.fromRGB(170, 100, 255)}
+	local count = MOBILE and 3 or 5
+	for i = 1, count do
+		local col = cols[(i - 1) % #cols + 1]
+		local cloud = FX.auroraCloud(col, Vector3.new(2.0 + math.random() * 2.2,
+			1.3 + math.random() * 1.7, 1.4 + math.random() * 1.8))
+		local start = ground + Vector3.new((math.random() - 0.5) * 5, 0.6 + math.random() * 1.2,
+			(math.random() - 0.5) * 5)
+		cloud.CFrame = CFrame.new(start) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
+		TS:Create(cloud, TweenInfo.new(1.1 + math.random() * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{CFrame = CFrame.new(start + Vector3.new((math.random() - 0.5) * 2, 3.5 + math.random() * 2,
+				(math.random() - 0.5) * 2)), Transparency = 1}):Play()
+		Debris:AddItem(cloud, 1.7)
+	end
+	burst(ground + Vector3.new(0, 0.5, 0), Color3.fromRGB(110, 255, 190), math.floor((10 + lv * 2) * st.quality),
+		{speed = 7 * st.intensity, size = 0.4, accel = Vector3.new(0, 5, 0),
+			spread = Vector2.new(180, 120)}, 0.9 * st.life)
+	flash(ground + Vector3.new(0, 0.8, 0), Color3.fromRGB(100, 255, 190), 4 * st.intensity, 0.3 * st.life, 16)
+end
+
+function FX.jump.rainbow(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	local arc = FX.rainbowArc(3.4, 0.14)
+	arc:PivotTo(CFrame.new(pos + Vector3.new(0, 0.8, 0)) * CFrame.Angles(0, math.random() * 0.25, 0))
+	burst(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(255, 255, 255), math.floor(6 * q),
+		{speed = 10 * st.intensity, size = 0.4, accel = Vector3.new(0, -6, 0),
+			spread = Vector2.new(180, 180)}, 0.7 * st.life)
+	for i = 1, #def.colors do
+		waterRipple(ground + Vector3.new(0, 0.06 + i * 0.006, 0), def.colors[i],
+			1.5 + i * 0.35, 0.8 * st.life, {smooth = true, thick = 0.035})
+	end
+	sparkShards(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 255, 255), 8 + lv, 0.5 * st.life)
+	task.delay(0.9 * st.life, function()
+		for _, d in arc:GetDescendants() do
+			if d:IsA("BasePart") then TS:Create(d, TweenInfo.new(0.7), {Transparency = 1}):Play() end
+		end
+		Debris:AddItem(arc, 0.8)
+	end)
+	flash(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 255, 255), 6 * st.intensity, 0.3 * st.life, 22)
+end
+
+function FX.jump.cyber(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	burst(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(0, 245, 240), math.floor((14 + lv * 3) * q),
+		{speed = 16 * st.intensity, size = 0.35, accel = Vector3.zero,
+			spread = Vector2.new(180, 180)}, 0.55 * st.life)
+	sparkShards(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(255, 0, 200), 7 + lv, 0.45 * st.life)
+	local ghost = FX.makeCyberClone(hrp.Parent, Color3.fromRGB(0, 245, 240))
+	if ghost then
+		ghost:PivotTo(hrp.CFrame)
+		task.delay(0.55, function()
+			if not ghost.Parent then return end
+			for _, d in ghost:GetDescendants() do
+				if d:IsA("BasePart") then TS:Create(d, TweenInfo.new(0.4), {Transparency = 1}):Play() end
+			end
+			Debris:AddItem(ghost, 0.5)
+		end)
+	end
+	for i = 1, 6 do
+		local cube = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+			CastShadow = false, Material = Enum.Material.Neon,
+			Color = (i % 2 == 0) and Color3.fromRGB(0, 245, 240) or Color3.fromRGB(255, 0, 200),
+			Size = Vector3.one * (0.22 + math.random() * 0.3),
+			Position = pos + Vector3.new((math.random() - 0.5) * 5, math.random() * 2.4, (math.random() - 0.5) * 5)},
+			workspace)
+		TS:Create(cube, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{Position = cube.Position + Vector3.new((math.random() - 0.5) * 2, 3 + math.random() * 2,
+				(math.random() - 0.5) * 2), Transparency = 1}):Play()
+		Debris:AddItem(cube, 0.65)
+	end
+	local ring = flatDisc(ground + Vector3.new(0, 0.07, 0), Color3.fromRGB(0, 245, 240), 2.8, 0.1,
+		Enum.Material.Neon)
+	TS:Create(ring, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{Size = Vector3.new(0.08, 8, 8), Transparency = 1}):Play()
+	Debris:AddItem(ring, 0.6)
+	flash(pos + Vector3.new(0, 1.2, 0), Color3.fromRGB(0, 245, 240), 6 * st.intensity, 0.25 * st.life, 20)
+end
+
+function FX.jump.confetti(hrp, lv, pos, ground, st, life, def)
+	local q = st.quality * st.intensity
+	for i = 1, #def.colors do
+		burst(pos + Vector3.new(0, 0.8, 0), def.colors[i], math.floor(6 * q),
+			{speed = 16 * st.intensity, size = 0.42, accel = Vector3.new(0, -11, 0),
+				spread = Vector2.new(180, 180)}, 0.8 * st.life)
+	end
+	for i = 1, 6 + lv do
+		sparkShards(pos + Vector3.new(0, 1.2, 0), def.colors[math.random(#def.colors)], 1, 0.55 * st.life)
+	end
+	flash(pos + Vector3.new(0, 1.0, 0), Color3.fromRGB(255, 255, 255), 5 * st.intensity, 0.3 * st.life, 18)
+end
+
+function FX.jump.royal(hrp, lv, pos, ground, st, life, def)
+	local crown = FX.crownModel(2.6, 3.0 * st.life)
+	crown:PivotTo(CFrame.new(ground + Vector3.new(0, -4.2, 0)))
+	task.spawn(function()
+		local t = 0
+		while t < 1 and crown.Parent do
+			local k = math.min(1, t)
+			local ease = 1 - (1 - k) * (1 - k)
+			crown:PivotTo(CFrame.new(ground + Vector3.new(0, -4.2 + 5.8 * ease, 0))
+				* CFrame.Angles(0, ease * 1.5, 0))
+			t += 0.04
+			task.wait(0.04)
+		end
+		for i = 1, 20 do
+			local coin = FX.goldCoin(ground + Vector3.new((math.random() - 0.5) * 2.8,
+				1.1 + math.random() * 1.2, (math.random() - 0.5) * 2.8), 0.32 + math.random() * 0.3)
+			local target = coin.CFrame + Vector3.new((math.random() - 0.5) * 7,
+				2.0 + math.random() * 4.0, (math.random() - 0.5) * 7)
+			TS:Create(coin, TweenInfo.new(0.8 + math.random() * 0.5, Enum.EasingStyle.Quad,
+				Enum.EasingDirection.Out), {CFrame = target * CFrame.Angles(0, math.random() * 6, 0),
+				Transparency = 1}):Play()
+			Debris:AddItem(coin, 1.4)
+		end
+		flash(ground + Vector3.new(0, 1.6, 0), Color3.fromRGB(255, 220, 90), 7 * st.intensity, 0.3 * st.life, 22)
+	end)
+end
+
+function FX.aura.plasma(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 120)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 255, 160)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 160, 255))}),
+		(7 + lv * 4) * st.quality * st.intensity, 1.5, Vector3.new(0, 1.0, 0), 0.16 + 0.03 * lv, st.life)
+	auraShell(hrp, Color3.fromRGB(190, 220, 255), lv, st)
+	auraLight(hrp, Color3.fromRGB(180, 200, 255), 0.7, 10)
+	local cols = {Color3.fromRGB(255, 60, 60), Color3.fromRGB(60, 255, 120), Color3.fromRGB(60, 120, 255)}
+	local rings = {}
+	for i = 1, 3 do
+		rings[i] = FX.plasmaRing(cols[i], 2.0 + 0.05 * lv, 10, 0.075)
+		auraExtra[#auraExtra + 1] = rings[i]
+	end
+	task.spawn(function()
+		local my = auraTok
+		local t = 0
+		while auraTok == my do
+			if not rings[1].Parent then break end
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				local base = r.CFrame * CFrame.new(0, 1.2, 0)
+				rings[1]:PivotTo(base * CFrame.Angles(t * 1.4, t * 0.9, 0))
+				rings[2]:PivotTo(base * CFrame.Angles(t * 0.8, t * 1.7, t * 0.4))
+				rings[3]:PivotTo(base * CFrame.Angles(t * 1.1, t * 0.3, t * 1.5))
+			end
+			t += 0.05
+			task.wait(0.05)
+		end
+	end)
+	return em
+end
+
+function FX.aura.leaf(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+		ColorSequenceKeypoint.new(0.6, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+		(8 + lv * 4) * st.quality * st.intensity, 0.8, Vector3.new(0, -2.2, 0), 0.18 + 0.04 * lv, st.life)
+	auraLight(hrp, def.mid, 0.45, 9)
+	task.spawn(function()
+		local my = auraTok
+		local t = 0
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				for i = 1, 2 do
+					petal(bodyPoint(r, 1.2), (math.random() < 0.5) and def.hi or def.mid,
+						Vector3.new((math.random() - 0.5) * 1.0, -0.8 - math.random() * 0.5,
+							(math.random() - 0.5) * 1.0), {life = 1.4, fall = 2.4})
+				end
+				if t > 2.8 then
+					t = 0
+					local pile = FX.leafPile(groundPoint(r.Position, 14) + Vector3.new(
+						(math.random() - 0.5) * 7, 0.03, (math.random() - 0.5) * 7), 4.2, 14, 4.5)
+					auraExtra[#auraExtra + 1] = pile
+				end
+			end
+			t += 0.18
+			task.wait(0.18)
+		end
+	end)
+	return em
+end
+
+function FX.aura.bubbles(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 210, 240)),
+		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(190, 240, 255)),
+		ColorSequenceKeypoint.new(0.7, Color3.fromRGB(220, 255, 190)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 190, 255))}),
+		(5 + lv * 3) * st.quality * st.intensity, 0.6, Vector3.new(0, 2.2, 0), 0.2 + 0.04 * lv, st.life)
+	local bl = auraLight(hrp, Color3.fromRGB(180, 235, 255), 0.5, 9)
+	auraPulse(bl, 0.3, 0.6)
+	task.spawn(function()
+		local my = auraTok
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				FX.soapBubble(bodyPoint(r, 1.2) + Vector3.new(0, -0.5, 0), 1.1 + math.random() * 0.7)
+				if math.random() < 0.45 then
+					FX.soapBubble(bodyPoint(r, 1.4) + Vector3.new(0, 0.2, 0), 1.3 + math.random() * 0.8)
+				end
+			end
+			task.wait(0.38)
+		end
+	end)
+	return em
+end
+
+function FX.aura.blood(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 90)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(170, 0, 25)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 0, 12))}),
+		(4 + lv * 3) * st.quality * st.intensity, 1.1, Vector3.new(0, -1.8, 0), 0.14 + 0.03 * lv, st.life)
+	auraLight(hrp, Color3.fromRGB(150, 0, 25), 0.45, 8)
+	task.spawn(function()
+		local my = auraTok
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				local from = bodyPoint(r, 1.2)
+				local g = groundPoint(from, 30)
+				local drop = new("Part", {Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false,
+					CastShadow = false, Shape = Enum.PartType.Ball, Material = Enum.Material.SmoothPlastic,
+					Color = Color3.fromRGB(190, 15, 35), Transparency = 0.05,
+					Size = Vector3.one * (0.11 + math.random() * 0.07), Position = from}, workspace)
+				TS:Create(drop, TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+					{Position = g + Vector3.new(0, 0.08, 0), Transparency = 0.25}):Play()
+				task.delay(0.62, function()
+					if drop.Parent then drop:Destroy() end
+					FX.bloodStain(g, 0.55 + math.random() * 0.5, 1.9 + math.random() * 0.7)
+				end)
+			end
+			task.wait(0.7)
+		end
+	end)
+	return em
+end
+
+function FX.aura.shadow(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 90, 170)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(40, 20, 55)), ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 2, 8))}),
+		(5 + lv * 3) * st.quality * st.intensity, 0.9, Vector3.new(0, 0.8, 0), 0.2 + 0.05 * lv, st.life)
+	local outer = flatDisc(hrp.Position + Vector3.new(0, -2.8, 0), Color3.fromRGB(24, 14, 36), 5.2, 0.62,
+		Enum.Material.SmoothPlastic)
+	local inner = flatDisc(hrp.Position + Vector3.new(0, -2.78, 0), Color3.fromRGB(4, 2, 7), 4.0, 0.16,
+		Enum.Material.SmoothPlastic)
+	auraExtra[#auraExtra + 1] = outer
+	auraExtra[#auraExtra + 1] = inner
+	auraLight(hrp, Color3.fromRGB(60, 35, 90), 0.22, 6)
+	task.spawn(function()
+		local my = auraTok
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				local g = groundPoint(r.Position, 100)
+				local cf = CFrame.new(g + Vector3.new(0, 0.035, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+				outer.CFrame = cf
+				inner.CFrame = CFrame.new(g + Vector3.new(0, 0.04, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+			end
+			task.wait(0.16)
+		end
+	end)
+	return em
+end
+
+function FX.aura.meteor(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 230, 160)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 100, 30)), ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 20, 0))}),
+		(8 + lv * 5) * st.quality * st.intensity, 1.8, Vector3.new(0, 1.5, 0), 0.18 + 0.04 * lv, st.life)
+	local ml = auraLight(hrp, Color3.fromRGB(255, 110, 40), 1.0, 12)
+	auraPulse(ml, 0.5, 1.4)
+	auraTrail(hrp, Color3.fromRGB(255, 120, 40), lv, st)
+	task.spawn(function()
+		local my = auraTok
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				local count = (lv >= 5) and math.random(1, 3) or 1
+				local at = r.Position
+				for i = 1, count do
+					if i == 1 then
+						FX.spawnMeteor(at)
+					else
+						task.delay((i - 1) * 0.3, function() FX.spawnMeteor(at) end)
+					end
+				end
+			end
+			task.wait(2.4)
+		end
+	end)
+	return em
+end
+
+function FX.aura.aurora(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 255, 190)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 190, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 120, 255))}),
+		(7 + lv * 4) * st.quality * st.intensity, 1.1, Vector3.new(0, 1.8, 0), 0.16 + 0.04 * lv, st.life)
+	local cols = {Color3.fromRGB(80, 255, 180), Color3.fromRGB(80, 190, 255), Color3.fromRGB(170, 110, 255)}
+	local clouds = {}
+	for i = 1, 4 do
+		local col = cols[(i - 1) % #cols + 1]
+		local p = FX.auroraCloud(col, Vector3.new(2.2 + math.random() * 2.0,
+			1.3 + math.random() * 1.5, 1.3 + math.random() * 1.6))
+		local base = Vector3.new(-2.0 + (i - 1) * 1.3 + math.random() * 0.5,
+			1.8 + math.random() * 1.1, 1.7 + math.random() * 0.6)
+		p.CFrame = hrp.CFrame * CFrame.new(base)
+		clouds[i] = {part = p, base = base, phase = math.random() * math.pi * 2}
+		auraExtra[#auraExtra + 1] = p
+	end
+	auraLight(hrp, Color3.fromRGB(100, 255, 190), 0.7, 12)
+	task.spawn(function()
+		local my = auraTok
+		local t = 0
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				for i = 1, #clouds do
+					local cl = clouds[i]
+					if cl.part.Parent then
+						cl.part.CFrame = r.CFrame * CFrame.new(cl.base + Vector3.new(
+							math.sin(t * 0.55 + cl.phase) * 0.35,
+							math.sin(t * 0.8 + cl.phase) * 0.22, 0))
+					end
+				end
+			end
+			t += 0.05
+			task.wait(0.05)
+		end
+	end)
+	return em
+end
+
+function FX.aura.rainbow(hrp, lv, st, def)
+	local em = auraEmitter(hrp, rainbowSequence(),
+		(8 + lv * 4) * st.quality * st.intensity, 1.5, Vector3.new(0, 1.6, 0), 0.17 + 0.04 * lv, st.life)
+	local arc = FX.rainbowArc(3.4, 0.15)
+	arc:PivotTo(hrp.CFrame * CFrame.new(1.6, 1.1, 2.2) * CFrame.Angles(0, math.pi / 2, 0))
+	auraExtra[#auraExtra + 1] = arc
+	auraLight(hrp, Color3.fromRGB(255, 255, 255), 0.7, 12)
+	task.spawn(function()
+		local my = auraTok
+		local t = 0
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r and arc.Parent then
+				arc:PivotTo(r.CFrame * CFrame.new(1.6, 1.1, 2.2) * CFrame.Angles(0, math.pi / 2, 0))
+				t += 0.05
+				if t > 1.8 and activeFx < st.maxFx then
+					t = 0
+					waterRipple(groundPoint(r.Position, 12) + Vector3.new(0, 0.06, 0),
+						def.colors[math.random(#def.colors)], 1.8, 0.8, {smooth = true, thick = 0.035})
+				end
+			end
+			task.wait(0.05)
+		end
+	end)
+	return em
+end
+
+function FX.aura.cyber(hrp, lv, st, def)
+	local ch = hrp.Parent
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 80, 200)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(80, 255, 120)), ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 150, 255))}),
+		(6 + lv * 4) * st.quality * st.intensity, 1.8, Vector3.new(0, 1.2, 0), 0.13 + 0.03 * lv, st.life)
+	local cols = {Color3.fromRGB(255, 80, 200), Color3.fromRGB(80, 255, 120), Color3.fromRGB(80, 150, 255)}
+	local trail = {}
+	local maxTrail = MOBILE and 4 or 6
+	local cycle = 1
+	local lastPos, lastAt = nil, 0
+	local cl = auraLight(hrp, Color3.fromRGB(0, 245, 240), 0.7, 10)
+	auraPulse(cl, 0.4, 0.8)
+	task.spawn(function()
+		local my = auraTok
+		while auraTok == my do
+			local cur = player.Character
+			local r = cur and cur:FindFirstChild("HumanoidRootPart")
+			if r then
+				local now = os.clock()
+				local pos = r.Position
+				local moved = lastPos and (pos - lastPos).Magnitude or 999
+				if lastPos == nil or (moved > 0.45 and now - lastAt > (MOBILE and 0.32 or 0.18)) then
+					lastAt = now
+					local col = cols[cycle]
+					cycle = (cycle % #cols) + 1
+					local c = FX.makeCyberClone(cur, col)
+					if c then
+						c:PivotTo(r.CFrame)
+						trail[#trail + 1] = c
+						if #trail > maxTrail then
+							local old = table.remove(trail, 1)
+							if old and old.Parent then old:Destroy() end
+						end
+						task.delay(1.0, function()
+							if not c.Parent then return end
+							for _, d in c:GetDescendants() do
+								if d:IsA("BasePart") then
+									TS:Create(d, TweenInfo.new(0.55), {Transparency = 1}):Play()
+								end
+							end
+							Debris:AddItem(c, 0.65)
+						end)
+					end
+				end
+				lastPos = pos
+			end
+			task.wait(0.07)
+		end
+		for _, c in trail do
+			if c and c.Parent then c:Destroy() end
+		end
+	end)
+	return em
+end
+
+function FX.aura.confetti(hrp, lv, st, def)
+	local em = auraEmitter(hrp, rainbowSequence(),
+		(7 + lv * 4) * st.quality * st.intensity, 1.2, Vector3.new(0, -0.3, 0), 0.16 + 0.04 * lv, st.life)
+	auraLight(hrp, Color3.fromRGB(255, 255, 255), 0.55, 9)
+	task.spawn(function()
+		local my = auraTok
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			if r then
+				local col = def.colors[math.random(#def.colors)]
+				burst(bodyPoint(r, 1.2), col, 4,
+					{speed = 5, size = 0.3, accel = Vector3.new(0, -4, 0),
+						spread = Vector2.new(180, 180)}, 0.8)
+			end
+			task.wait(0.7)
+		end
+	end)
+	return em
+end
+
+function FX.aura.royal(hrp, lv, st, def)
+	local em = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 245, 170)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(255, 205, 70)), ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 110, 10))}),
+		(6 + lv * 4) * st.quality * st.intensity, 0.8, Vector3.new(0, 1.1, 0), 0.14 + 0.03 * lv, st.life)
+	local crown = FX.crownModel(1, nil)
+	crown:PivotTo(hrp.CFrame * CFrame.new(0, 0.65, 0))
+	auraExtra[#auraExtra + 1] = crown
+	local rl = auraLight(hrp, Color3.fromRGB(255, 215, 80), 0.7, 10)
+	auraPulse(rl, 0.4, 0.8)
+	task.spawn(function()
+		local my = auraTok
+		local t = 0
+		while auraTok == my do
+			local ch = player.Character
+			local r = ch and ch:FindFirstChild("HumanoidRootPart")
+			local head = ch and ch:FindFirstChild("Head")
+			if head and crown.Parent then
+				crown:PivotTo(head.CFrame * CFrame.new(0, 0.65, 0))
+			end
+			if t > 0.32 and r then
+				t = 0
+				for i = 1, math.random(2, 3) do
+					local coin = FX.goldCoin(r.Position + Vector3.new((math.random() - 0.5) * 8,
+						7 + math.random() * 4, (math.random() - 0.5) * 8), 0.32 + math.random() * 0.25,
+						2.2)
+					TS:Create(coin, TweenInfo.new(1.8 + math.random() * 0.5, Enum.EasingStyle.Quad,
+						Enum.EasingDirection.In), {CFrame = coin.CFrame * CFrame.new(0, -9, 0),
+						Transparency = 1}):Play()
+				end
+			end
+			t += 0.08
+			task.wait(0.08)
+		end
+	end)
+	return em
 end
 
 -- капля: отдельный эмиттер на части тела, чтобы вода стекала по всему персонажу
@@ -1501,6 +2785,15 @@ local function updateAura()
 	if not hrp or not st.auras or not S.jumpFx.on then return end
 	local def = JUMPD[S.jumpFx.selected]
 	local lv = fxLevel(def.name)
+
+	if FX.aura[def.kind] then
+		local okAura, em = pcall(FX.aura[def.kind], hrp, lv, st, def)
+		if okAura then
+			aura = em
+			return
+		end
+		warn("[koiyoki] aura " .. tostring(def.kind) .. ": " .. tostring(em))
+	end
 
 	if def.kind == "bolts" then
 		-- аура молний: постоянно бьющие по телу разряды
@@ -1633,6 +2926,312 @@ local function updateAura()
 						0.24 + math.random() * 0.14)
 				end
 				task.wait(1.7)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "ice" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.5, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(6 + lv * 4) * st.quality * st.intensity, 1.2 + 0.2 * lv, Vector3.new(0, -1.2, 0),
+			0.16 + 0.04 * lv, st.life)
+		auraShell(hrp, def.hi, lv, st)
+		auraLight(hrp, def.mid, 0.6 + lv * 0.08, 10)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					sparkShards(bodyPoint(r, 1.0), def.hi, 3 + lv, 0.4 * st.life)
+					if activeFx < st.maxFx then
+						waterRipple(groundPoint(r.Position, 12) + Vector3.new(0, 0.06, 0), def.mid,
+							1.0 + 0.12 * lv, 0.7, {smooth = true, thick = 0.035})
+					end
+				end
+				task.wait(1.1)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "storm" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.5, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(5 + lv * 4) * st.quality * st.intensity, 2.2 + 0.2 * lv, Vector3.new(0, 1.5, 0),
+			0.13 + 0.03 * lv, st.life)
+		local sl = auraLight(hrp, def.rim, 0.9, 12)
+		auraPulse(sl, 0.5, 1.1)
+		auraTrail(hrp, def.glow, lv, st)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					local a = bodyPoint(r, 0.8)
+					local b = bodyPoint(r, 1.6) + Vector3.new(0, 0.6, 0)
+					bolt(a, b, {w = 0.045 + 0.015 * lv, life = 0.2, chaos = 0.9, segs = 4,
+						rim = def.rim, glow = def.glow, core = Color3.fromRGB(240, 250, 255)})
+					if math.random() < 0.35 then
+						bolt(b, bodyPoint(r, 2.0) + Vector3.new(0, -1.2, 0),
+							{w = 0.035, life = 0.17, chaos = 1.1, segs = 3,
+								rim = def.rim, glow = def.glow})
+					end
+				end
+				task.wait(0.2 - math.min(0.09, lv * 0.012))
+			end
+		end)
+		return
+	end
+
+	if def.kind == "plasma" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.45, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(8 + lv * 5) * st.quality * st.intensity, 1.6 + 0.15 * lv, Vector3.new(0, 1.4, 0),
+			0.17 + 0.04 * lv, st.life)
+		auraShell(hrp, def.hi, lv, st)
+		local pl = auraLight(hrp, def.mid, 0.8, 12)
+		auraPulse(pl, 0.45, 1.3)
+		auraTrail(hrp, def.mid, lv, st)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					sparkShards(bodyPoint(r, 1.15), def.hi, 3 + lv, 0.5 * st.life)
+					if activeFx < st.maxFx then
+						waterRipple(groundPoint(r.Position, 12) + Vector3.new(0, 0.06, 0), def.mid,
+							1.2 + 0.12 * lv, 0.8, {smooth = true, thick = 0.04})
+					end
+				end
+				task.wait(1.3)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "leaf" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.6, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(5 + lv * 3) * st.quality * st.intensity, 0.8 + 0.1 * lv, Vector3.new(0, -1.8, 0),
+			0.18 + 0.04 * lv, st.life)
+		auraLight(hrp, def.mid, 0.45 + lv * 0.06, 9)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					petal(bodyPoint(r, 1.15), (math.random() < 0.5) and def.hi or def.mid,
+						Vector3.new((math.random() - 0.5) * 0.8, -0.6 - math.random() * 0.5,
+							(math.random() - 0.5) * 0.8), {life = 1.3, fall = 2.2})
+					if math.random() < 0.3 then
+						burst(bodyPoint(r, 1.0), def.mid, 3,
+							{speed = 3, size = 0.3, accel = Vector3.new(0, -3, 0),
+								spread = Vector2.new(180, 180)}, 0.7)
+					end
+				end
+				task.wait(0.22)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "bubbles" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.6, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(6 + lv * 3) * st.quality * st.intensity, 0.7 + 0.1 * lv, Vector3.new(0, 3.2, 0),
+			0.22 + 0.05 * lv, st.life)
+		local bl = auraLight(hrp, def.mid, 0.5, 9)
+		auraPulse(bl, 0.3, 0.8)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r and activeFx < st.maxFx then
+					waterRipple(groundPoint(r.Position, 12) + Vector3.new(0, 0.06, 0), def.mid,
+						1.0 + 0.12 * lv, 0.8, {smooth = true, thick = 0.035})
+				end
+				task.wait(1.4)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "blood" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.5, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(8 + lv * 4) * st.quality * st.intensity, 1.4 + 0.15 * lv, Vector3.new(0, -1.0, 0),
+			0.16 + 0.04 * lv, st.life)
+		local cl = auraLight(hrp, def.mid, 0.7, 10)
+		auraPulse(cl, 0.4, 1.0)
+		auraTrail(hrp, def.deep, lv, st)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					sparkShards(bodyPoint(r, 1.0), def.hi, 2 + lv, 0.45 * st.life)
+					if activeFx < st.maxFx then
+						burst(groundPoint(r.Position, 12) + Vector3.new(0, 0.25, 0), def.mid, 4,
+							{speed = 5, size = 0.3, accel = Vector3.new(0, -6, 0),
+								spread = Vector2.new(180, 15)}, 0.6)
+					end
+				end
+				task.wait(1.2)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "shadow" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.55, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(5 + lv * 3) * st.quality * st.intensity, 1.0 + 0.1 * lv, Vector3.new(0, 1.0, 0),
+			0.22 + 0.05 * lv, st.life)
+		auraLight(hrp, def.mid, 0.35, 8)
+		auraTrail(hrp, def.deep, lv, st)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r and activeFx < st.maxFx then
+					burst(bodyPoint(r, 1.0), def.deep, 3,
+						{tex = "rbxasset://textures/particles/smoke_main.dds", speed = 2,
+							size = 1.0, accel = Vector3.new(0, 2, 0), spread = Vector2.new(180, 30),
+							light = 0.05}, 0.9)
+				end
+				task.wait(1.1)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "meteor" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.45, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(8 + lv * 5) * st.quality * st.intensity, 1.8 + 0.2 * lv, Vector3.new(0, 1.5, 0),
+			0.18 + 0.04 * lv, st.life)
+		local ml = auraLight(hrp, def.mid, 1.0, 11)
+		auraPulse(ml, 0.5, 1.4)
+		auraTrail(hrp, def.mid, lv, st)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					sparkShards(bodyPoint(r, 1.1), def.hi, 3 + lv, 0.4 * st.life)
+				end
+				task.wait(0.8)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "aurora" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.4, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(6 + lv * 4) * st.quality * st.intensity, 1.3 + 0.15 * lv, Vector3.new(0, 1.8, 0),
+			0.18 + 0.05 * lv, st.life)
+		local al = auraLight(hrp, def.mid, 0.7, 12)
+		auraPulse(al, 0.4, 1.0)
+		auraTrail(hrp, def.mid, lv, st)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r and activeFx < st.maxFx then
+					waterRipple(groundPoint(r.Position, 12) + Vector3.new(0, 0.06, 0),
+						(math.random() < 0.5) and def.mid or def.deep, 1.3 + 0.15 * lv, 0.9,
+						{smooth = true, thick = 0.035})
+				end
+				task.wait(1.5)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "rainbow" then
+		aura = auraEmitter(hrp, rainbowSequence(), (9 + lv * 5) * st.quality * st.intensity,
+			1.5 + 0.15 * lv, Vector3.new(0, 2.0, 0), 0.17 + 0.04 * lv, st.life)
+		auraShell(hrp, Color3.fromRGB(255, 255, 255), lv, st)
+		auraLight(hrp, Color3.fromRGB(255, 255, 255), 0.8, 12)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					local col = def.colors[math.random(#def.colors)]
+					burst(bodyPoint(r, 1.1), col, 5,
+						{speed = 5, size = 0.32, accel = Vector3.new(0, 2, 0),
+							spread = Vector2.new(180, 180)}, 0.7)
+				end
+				task.wait(0.75)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "cyber" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.5, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(8 + lv * 5) * st.quality * st.intensity, 2.0 + 0.2 * lv, Vector3.new(0, 1.0, 0),
+			0.13 + 0.03 * lv, st.life)
+		local yl = auraLight(hrp, def.mid, 0.8, 10)
+		auraPulse(yl, 0.4, 1.0)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					sparkShards(bodyPoint(r, 1.0), def.hi, 2 + lv, 0.35 * st.life)
+					if activeFx < st.maxFx then
+						local g = groundPoint(r.Position, 12) + Vector3.new(0, 0.07, 0)
+						local ring = flatDisc(g, def.mid, 1.4, 0.2, Enum.Material.Neon)
+						TS:Create(ring, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+							{Size = Vector3.new(0.08, 5, 5), Transparency = 1}):Play()
+						Debris:AddItem(ring, 0.5)
+					end
+				end
+				task.wait(1.2)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "confetti" then
+		aura = auraEmitter(hrp, rainbowSequence(), (8 + lv * 4) * st.quality * st.intensity,
+			1.3 + 0.15 * lv, Vector3.new(0, -0.4, 0), 0.16 + 0.04 * lv, st.life)
+		auraLight(hrp, Color3.fromRGB(255, 255, 255), 0.6, 9)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					local col = def.colors[math.random(#def.colors)]
+					burst(bodyPoint(r, 1.1), col, 4,
+						{speed = 6, size = 0.3, accel = Vector3.new(0, -5, 0),
+							spread = Vector2.new(180, 180)}, 0.8)
+				end
+				task.wait(0.65)
+			end
+		end)
+		return
+	end
+
+	if def.kind == "royal" then
+		aura = auraEmitter(hrp, ColorSequence.new({ColorSequenceKeypoint.new(0, def.hi),
+			ColorSequenceKeypoint.new(0.6, def.mid), ColorSequenceKeypoint.new(1, def.deep)}),
+			(5 + lv * 3) * st.quality * st.intensity, 0.5 + 0.08 * lv, Vector3.new(0, 0.8, 0),
+			0.12 + 0.03 * lv, st.life)
+		auraLight(hrp, def.mid, 0.45, 8)
+		task.spawn(function()
+			while auraTok == my do
+				local c = player.Character
+				local r = c and c:FindFirstChild("HumanoidRootPart")
+				if r then
+					sparkShards(bodyPoint(r, 1.0), def.hi, 2, 0.5 * st.life)
+				end
+				task.wait(1.6)
 			end
 		end)
 		return
@@ -2083,6 +3682,7 @@ local function tryOnStop()
 	if tryOn.model then pcall(function() tryOn.model:Destroy() end) end
 	tryOn.model, tryOn.root, tryOn.realRoot, tryOn.cloneParts = nil, nil, nil, nil
 	tryOn.staging, tryOn.fpHidden = false, false
+	S.skinModel = nil
 	tryOnRestoreReal()
 end
 
@@ -2507,6 +4107,7 @@ local function wearSkin(desc, model)
 	-- Если модель уже собрана в превью — надеваем именно её (что видно, то и надето).
 	local okT, tRes, tMsg = pcall(tryOnBuild, desc, model)
 	if okT and tRes then
+		S.skinModel = tryOn.model
 		if type(HOOK_AVATAR) == "function" then task.delay(0.4, HOOK_AVATAR) end
 		return true, tMsg
 	end
@@ -3086,6 +4687,8 @@ do
 			end
 		end)
 	end
+	pJump.AutomaticCanvasSize = Enum.AutomaticSize.None
+	pJump.CanvasSize = UDim2.new(0, 1120, 0, 20 * 73 + 14)
 	local right = card(pJump, RX, 0, 430, 380)
 	label(right, "Управление", 20, 14, 300, 24, 16, C.text, true)
 	label(right, "Эффект прыжка", 20, 60, 250, 24, 14)
@@ -3319,7 +4922,8 @@ do
 	local catCard = card(pSet, 0, 0, 230, 380)
 	label(catCard, "Категории", 20, 14, 190, 24, 16, C.text, true)
 	local mid = card(pSet, 240, 0, 440, 380)
-	local cats = {{"🎨", "Оформление"}, {"✨", "Эффекты"}, {"📱", "Остров"}, {"⚡", "FPS"}}
+	local cats = {{"🎨", "Оформление"}, {"✨", "Эффекты"}, {"📱", "Остров"}, {"⚡", "FPS"},
+		{"🛠️", "Админ-панель"}}
 	local frames, btns = {}, {}
 	local function selectCat(i)
 		for k, f in frames do f.Visible = (k == i) end
@@ -3447,6 +5051,49 @@ do
 			hint.Text = (fpsCapApplied and ("Лимит применён: " .. (cap == 0 and "без ограничений" or (cap .. " FPS")))
 				or "Сейчас лимит не применён скриптом — ниже написано, где его включить.") .. "  ·  Сейчас: " .. fpsNow .. " FPS"
 		end)
+	end
+
+	-- 5) админ-панель (тестовая, потом удалить)
+	do
+		local f = frames[5]
+		label(f, "Админ-панель", 20, 14, 300, 24, 16, C.text, true)
+		local note = label(f, "Тестовый доступ: открыть все эффекты и прокачать их до максимума.", 20, 46, 400, 36, 12, C.sub)
+		note.TextWrapped = true
+		note.TextYAlignment = Enum.TextYAlignment.Top
+		label(f, "Ключ", 20, 92, 100, 18, 12, C.sub)
+		local keyBox = textbox(f, "Введите ключ", 20, 114, 400, 40)
+		keyBox.TextSize = 15
+		local status = label(f, "", 20, 162, 400, 22, 12, C.sub, true)
+		local function applyAdmin()
+			local entered = string.lower((keyBox.Text:gsub("%s+", "")))
+			if entered ~= "koiyokibog" then
+				status.TextColor3 = Color3.fromRGB(255, 90, 90)
+				status.Text = "Неверный ключ"
+				keyBox.Text = ""
+				keyBox:CaptureFocus()
+				return
+			end
+			for _, d in JUMP do
+				unlocked["jump:" .. d.name] = true
+				S.jumpFx.jumps[d.name] = 100
+			end
+			for _, d in DEATH do
+				unlocked["death:" .. d.name] = true
+			end
+			S.level = math.max(S.level, 40)
+			S.xp = 0
+			S.jumpFx.on = true
+			S.settings.auras = true
+			pcall(updateAura)
+			pcall(applyCosmetics)
+			refreshAll()
+			status.TextColor3 = C.good
+			status.Text = "Все эффекты открыты, уровни максимум"
+			toast("Админ-панель: все эффекты открыты и прокачаны")
+		end
+		button(f, "Активировать", 20, 196, 180, 40, applyAdmin, ACCENT0)
+		keyBox.FocusLost:Connect(function(enter) if enter then applyAdmin() end end)
+		label(f, "Потом этот блок можно просто удалить.", 20, 250, 400, 18, 11, C.sub)
 	end
 	selectCat(1)
 
